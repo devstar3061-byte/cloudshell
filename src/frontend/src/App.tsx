@@ -3,7 +3,9 @@ import ReactFlow, { Background, Controls, MiniMap, Node, Edge } from 'reactflow'
 import 'reactflow/dist/style.css'
 import {
   Activity,
+  BellRing,
   Bot,
+  CalendarClock,
   CheckCircle2,
   Cpu,
   Download,
@@ -17,8 +19,9 @@ import {
   Sparkles,
   Upload,
   AlertTriangle,
+  Wrench,
 } from 'lucide-react'
-import type { AnalyzeResponse, ExecutionResponse, SkillInfo, WorkflowNodeData } from './types'
+import type { AnalyzeResponse, CoherenceStatus, ExecutionResponse, SkillInfo, WorkflowNodeData } from './types'
 
 type TabId =
   | 'dashboard'
@@ -28,6 +31,7 @@ type TabId =
   | 'testing'
   | 'execution'
   | 'skills'
+  | 'coherence'
 
 const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -37,6 +41,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'testing', label: 'Testing Lab', icon: FlaskConical },
   { id: 'execution', label: 'Execution Center', icon: ShieldCheck },
   { id: 'skills', label: 'Skills Library', icon: Layers },
+  { id: 'coherence', label: 'Coherence Guardian', icon: BellRing },
 ]
 
 export function App() {
@@ -55,6 +60,8 @@ export function App() {
   const [execution, setExecution] = useState<ExecutionResponse | null>(null)
   const [selectedNode, setSelectedNode] = useState<WorkflowNodeData | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [coherence, setCoherence] = useState<CoherenceStatus | null>(null)
+  const [loadingCoherence, setLoadingCoherence] = useState(false)
 
   const refreshData = () => {
     fetch('/api/dashboard')
@@ -65,6 +72,37 @@ export function App() {
       .then((r) => r.json())
       .then((d) => setSkills(d.skills || []))
       .catch(() => {})
+    fetch('/api/coherence/status')
+      .then((r) => r.json())
+      .then(setCoherence)
+      .catch(() => {})
+  }
+
+  const handleRunCoherence = async () => {
+    setLoadingCoherence(true)
+    setErrorMsg(null)
+    try {
+      const res = await fetch('/api/coherence/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apply_safe_fixes: true, trigger: 'manual' }),
+      })
+      if (!res.ok) throw new Error('Error al ejecutar la auditoría de coherencia')
+      refreshData()
+    } catch (e: any) {
+      setErrorMsg(e.message)
+    } finally {
+      setLoadingCoherence(false)
+    }
+  }
+
+  const handleResolveAlert = async (alertId: string, decision: 'aprobar_correccion' | 'descartar') => {
+    const res = await fetch(`/api/coherence/alerts/${alertId}/resolve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision }),
+    })
+    if (res.ok) refreshData()
   }
 
   useEffect(() => {
@@ -213,14 +251,21 @@ export function App() {
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition ${
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm transition ${
                   active
                     ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-medium'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{t.label}</span>
+                <span className="flex items-center gap-3">
+                  <Icon className="w-4 h-4" />
+                  <span>{t.label}</span>
+                </span>
+                {t.id === 'coherence' && (coherence?.pending_alerts_count ?? 0) > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    {coherence?.pending_alerts_count}
+                  </span>
+                )}
               </button>
             )
           })}
@@ -539,6 +584,97 @@ export function App() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'coherence' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-semibold">Coherence Guardian</h1>
+                <p className="text-sm text-slate-400">
+                  Auditoría semanal de coherencia de workflows y datos: repara lo seguro automáticamente y pregunta con alerta si hay dudas.
+                </p>
+              </div>
+              <button
+                onClick={handleRunCoherence}
+                disabled={loadingCoherence}
+                className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm flex items-center gap-2 disabled:opacity-50"
+              >
+                <Wrench className="w-4 h-4" />
+                <span>{loadingCoherence ? 'Auditando...' : 'Ejecutar Auditoría Ahora'}</span>
+              </button>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+                  <CalendarClock className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="font-semibold text-sm">Programación Semanal Activa</div>
+                  <div className="text-xs text-slate-400">
+                    {coherence?.schedule.description ?? 'Todos los lunes a las 09:00 (Europe/Madrid)'} · Cron:{' '}
+                    <span className="font-mono text-cyan-300">{coherence?.schedule.cron ?? '0 9 * * 1'}</span>
+                  </div>
+                </div>
+              </div>
+              <span className="px-3 py-1 rounded-full text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Cloud Scheduler listo (infra/cloud-scheduler-coherence.yaml)
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="font-semibold text-amber-300 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" />
+                <span>Alertas que requieren confirmación humana ({coherence?.pending_alerts_count ?? 0} pendientes)</span>
+              </h2>
+              {coherence?.alerts?.length ? (
+                <div className="space-y-3">
+                  {coherence.alerts.map((al) => (
+                    <div key={al.id} className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="font-semibold text-slate-100">{al.title}</div>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            al.status === 'pendiente'
+                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                              : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                          }`}
+                        >
+                          {al.status} · severidad {al.severity}
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-300">{al.question}</p>
+                      <div className="text-xs text-slate-400">
+                        Origen: <span className="font-mono text-slate-200">{al.target}</span> · Acción propuesta:{' '}
+                        <span className="text-cyan-300">{al.proposed_action}</span>
+                      </div>
+                      {al.status === 'pendiente' ? (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <button
+                            onClick={() => handleResolveAlert(al.id, 'aprobar_correccion')}
+                            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs"
+                          >
+                            Confirmar y aplicar corrección
+                          </button>
+                          <button
+                            onClick={() => handleResolveAlert(al.id, 'descartar')}
+                            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs"
+                          >
+                            Descartar alerta
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-xs text-emerald-400">{al.resolution_note}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-slate-400">No hay alertas registradas. Ejecuta una auditoría para comprobar la coherencia.</p>
+              )}
             </div>
           </div>
         )}

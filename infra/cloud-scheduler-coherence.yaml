@@ -1,0 +1,14 @@
+# Configuración declarativa de Cloud Scheduler (GCP)
+# Ejecuta la auditoría semanal de coherencia de FLOWFORGE AI cada lunes a las 09:00
+name: flowforge-coherence-guardian-weekly
+project_id: telefonica26mad-306
+region: europe-west1
+schedule: "0 9 * * 1"
+time_zone: "Europe/Madrid"
+http_target:
+  uri: "https://<FLOWFORGE_CLOUD_RUN_URL>/api/coherence/run"
+  http_method: POST
+  headers:
+    Content-Type: "application/json"
+  body: '{"apply_safe_fixes": true, "trigger": "weekly_schedule"}'
+description: "Auditoría semanal de coherencia de workflows y datos automatizados (auto-fix seguro + alertas humanas)"

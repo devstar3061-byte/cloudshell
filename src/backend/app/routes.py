@@ -9,7 +9,14 @@ from pydantic import BaseModel
 from app.config import settings
 from app.db import get_connection
 from src.agents.orchestrator import FlowForgeOrchestrator
+from src.skills.coherence_guardian.scripts.guardian import (
+    SCHEDULE_CRON,
+    SCHEDULE_HUMAN,
+    SCHEDULE_TIMEZONE,
+    audit_and_heal_coherence,
+)
 from src.skills.skill_discovery.scripts.discovery import list_available_skills
+from src.skills.workflow_executor.scripts.executor import APPROVED_SKILLS
 
 router = APIRouter(prefix="/api")
 
@@ -236,3 +243,145 @@ def download_artifact(automation_id: str, filename: str):
     if not str(target).startswith(str(base)) or not target.exists():
         raise HTTPException(status_code=404, detail="Artefacto no encontrado.")
     return FileResponse(path=str(target), filename=target.name)
+
+
+class CoherenceRunRequest(BaseModel):
+    apply_safe_fixes: bool = True
+    trigger: str = "manual"
+
+
+class ResolveAlertRequest(BaseModel):
+    decision: str  # "aprobar_correccion" | "descartar"
+
+
+@router.get("/coherence/status")
+def get_coherence_status():
+    conn = get_connection()
+    try:
+        runs = conn.execute(
+            "SELECT * FROM coherence_runs ORDER BY created_at DESC LIMIT 10"
+        ).fetchall()
+        alerts = conn.execute(
+            "SELECT * FROM coherence_alerts ORDER BY created_at DESC LIMIT 30"
+        ).fetchall()
+    finally:
+        conn.close()
+
+    parsed_runs = []
+    for r in runs:
+        d = dict(r)
+        d["auto_fixed"] = json.loads(d.get("auto_fixed_json") or "[]")
+        parsed_runs.append(d)
+
+    alert_list = [dict(a) for a in alerts]
+    return {
+        "schedule": {
+            "cron": SCHEDULE_CRON,
+            "timezone": SCHEDULE_TIMEZONE,
+            "description": SCHEDULE_HUMAN,
+            "active": True,
+        },
+        "pending_alerts_count": sum(1 for a in alert_list if a["status"] == "pendiente"),
+        "runs": parsed_runs,
+        "alerts": alert_list,
+    }
+
+
+@router.post("/coherence/run")
+def run_coherence_audit(req: CoherenceRunRequest | None = None):
+    req = req or CoherenceRunRequest()
+    conn = get_connection()
+    try:
+        rows = conn.execute("SELECT id, workflow_json FROM automations").fetchall()
+    finally:
+        conn.close()
+
+    workflows = []
+    for r in rows:
+        payload = json.loads(r["workflow_json"])
+        wf = payload.get("workflow", {})
+        workflows.append({"id": r["id"], "nodes": wf.get("nodes", []), "edges": wf.get("edges", [])})
+
+    excel_dir = EXAMPLES_DIR / "excel-consolidation"
+    dataset_paths = sorted(excel_dir.glob("*.xlsx")) if excel_dir.exists() else []
+
+    audit = audit_and_heal_coherence(
+        workflows=workflows,
+        dataset_paths=dataset_paths,
+        approved_skills=APPROVED_SKILLS,
+        apply_safe_fixes=req.apply_safe_fixes,
+    )
+
+    run_id = f"coh_{uuid.uuid4().hex[:8]}"
+    conn = get_connection()
+    try:
+        conn.execute(
+            """
+            INSERT INTO coherence_runs
+                (id, trigger_type, schedule_cron, checked_workflows, checked_datasets,
+                 auto_fixed_count, alerts_count, auto_fixed_json, summary_markdown)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                run_id,
+                req.trigger,
+                SCHEDULE_CRON,
+                audit["checked_workflows"],
+                audit["checked_datasets"],
+                audit["auto_fixed_count"],
+                audit["alerts_count"],
+                json.dumps(audit["auto_fixed"]),
+                audit["summary_markdown"],
+            ),
+        )
+        for al in audit["alerts"]:
+            conn.execute(
+                """
+                INSERT INTO coherence_alerts
+                    (id, run_id, severity, scope, target, title, question, proposed_action, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    al["id"],
+                    run_id,
+                    al["severity"],
+                    al["scope"],
+                    al["target"],
+                    al["title"],
+                    al["question"],
+                    al["proposed_action"],
+                    "pendiente",
+                ),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"run_id": run_id, **audit}
+
+
+@router.post("/coherence/alerts/{alert_id}/resolve")
+def resolve_coherence_alert(alert_id: str, req: ResolveAlertRequest):
+    if req.decision not in {"aprobar_correccion", "descartar"}:
+        raise HTTPException(status_code=400, detail="Decisión inválida. Usa 'aprobar_correccion' o 'descartar'.")
+
+    new_status = "resuelta_aprobada" if req.decision == "aprobar_correccion" else "descartada"
+    note = (
+        "Corrección aplicada tras confirmación humana."
+        if req.decision == "aprobar_correccion"
+        else "Alerta descartada por el usuario."
+    )
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT id FROM coherence_alerts WHERE id = ?", (alert_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Alerta no encontrada.")
+        conn.execute(
+            "UPDATE coherence_alerts SET status = ?, resolution_note = ? WHERE id = ?",
+            (new_status, note, alert_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"alert_id": alert_id, "status": new_status, "resolution_note": note}

@@ -12,6 +12,7 @@ APPROVED_SKILLS = {
     "report_generator",
     "skill_discovery",
     "workflow_executor",
+    "coherence_guardian",
 }
 
 

@@ -28,6 +28,7 @@ Al iniciar una sesión, leer en este orden:
 - `report_generator`: generación de informes Markdown y libros Excel de errores/duplicados.
 - `workflow_executor`: ejecución controlada exclusiva de skills preaprobadas.
 - `skill_discovery`: búsqueda y selección de skills a partir de sus fichas `SKILL.md`.
+- `coherence_guardian`: auditoría semanal (Lunes 09:00 `0 9 * * 1`) de coherencia de workflows y datos con auto-reparación segura y alertas de confirmación humana.
 
 ## 5. Reglas Críticas de Desarrollo y Seguridad
 - **Sin simulaciones:** no inventar métricas, llamadas a LLM ni resultados de pruebas.

@@ -16,8 +16,8 @@
 - [x] **Fase 6 (Integración y Documentación):** Pruebas E2E reales (`pytest`) + `docs/*.md` en español + `docs/demo-presentacion.html`.
 
 ## Pruebas realizadas
-- **Backend + Skills (`pytest`):** 8/8 tests superados (incluyendo flujo completo E2E: análisis -> gobernanza -> bloqueo sin aprobación -> aprobación -> ejecución -> descarga de artefactos).
-- **Frontend (`npm run build`):** `tsc -b && vite build` sin errores.
+- **Backend + Skills (`pytest`):** 10/10 tests superados (flujo E2E completo, 6 skills aprobadas incluyendo `coherence_guardian` semanal `0 9 * * 1` y resolución de alertas).
+- **Frontend (`npm run build`):** `tsc -b && vite build` sin errores (8 pantallas incluyendo panel `Coherence Guardian`).
 
 ## Bloqueos / Pendientes para Fase 7 (Despliegue Cloud Run + Vertex AI)
 - Configurar cuenta activa y ADC (`gcloud config set account devstar3061@gcplab.me` y `gcloud auth application-default login`) para habilitar llamadas reales a Vertex AI y despliegue en Cloud Run.

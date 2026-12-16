@@ -47,3 +47,24 @@ def test_full_analyze_approve_execute_flow():
         first_url = exec_data["artifacts"][0]["url"]
         dl = client.get(first_url)
         assert dl.status_code == 200
+
+
+def test_coherence_guardian_api_run_and_alert_resolution():
+    with TestClient(app) as client:
+        status_res = client.get("/api/coherence/status")
+        assert status_res.status_code == 200
+        assert status_res.json()["schedule"]["cron"] == "0 9 * * 1"
+
+        run_res = client.post("/api/coherence/run", json={"apply_safe_fixes": True, "trigger": "manual"})
+        assert run_res.status_code == 200
+        run_data = run_res.json()
+        assert run_data["checked_datasets"] == 3
+        assert run_data["alerts_count"] >= 3
+
+        first_alert = run_data["alerts"][0]
+        resolve_res = client.post(
+            f"/api/coherence/alerts/{first_alert['id']}/resolve",
+            json={"decision": "aprobar_correccion"},
+        )
+        assert resolve_res.status_code == 200
+        assert resolve_res.json()["status"] == "resuelta_aprobada"

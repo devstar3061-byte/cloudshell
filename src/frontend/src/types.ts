@@ -108,3 +108,36 @@ export interface ExecutionResponse {
   summary_markdown: string;
   artifacts: { name: string; url: string }[];
 }
+
+export interface CoherenceAlert {
+  id: string;
+  severity: 'alta' | 'media' | 'baja';
+  scope: string;
+  target: string;
+  title: string;
+  question: string;
+  proposed_action: string;
+  status: string;
+  resolution_note?: string;
+}
+
+export interface CoherenceStatus {
+  schedule: {
+    cron: string;
+    timezone: string;
+    description: string;
+    active: boolean;
+  };
+  pending_alerts_count: number;
+  runs: {
+    id: string;
+    trigger_type: string;
+    checked_workflows: number;
+    checked_datasets: number;
+    auto_fixed_count: number;
+    alerts_count: number;
+    auto_fixed: { scope: string; target: string; action: string }[];
+    created_at: string;
+  }[];
+  alerts: CoherenceAlert[];
+}

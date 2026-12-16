@@ -22,6 +22,9 @@
 - `POST /api/automations/{id}/approve` — Aprobación humana explícita
 - `POST /api/automations/{id}/execute` — Ejecuta `/run-workflow` (rechaza con HTTP 403 si no está aprobado)
 - `GET /api/artifacts/{id}/{filename}` — Descarga segura de artefactos generados
+- `GET /api/coherence/status` — Estado del cron semanal (Lunes 09:00 `0 9 * * 1`), historial de auditorías y alertas
+- `POST /api/coherence/run` — Ejecuta `coherence_guardian` (auto-fix seguro + alertas humanas)
+- `POST /api/coherence/alerts/{alert_id}/resolve` — Resuelve o descarta una alerta tras confirmación humana
 
 ## Documentos de Referencia
 - Requisitos: `inputs/CHALLENGE_BRIEF.md`

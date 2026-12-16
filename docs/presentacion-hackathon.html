@@ -574,10 +574,10 @@
             <span class="badge badge-ok">✓ Operativo (MVP Local)</span>
           </div>
           <ul style="padding-left:1.25rem;color:var(--text-secondary);font-size:0.93rem;line-height:1.85;">
-            <li><strong>Frontend (7 pantallas):</strong> React 18, TypeScript, Vite, Tailwind CSS y React Flow.</li>
+            <li><strong>Frontend (8 pantallas):</strong> React 18, TypeScript, Vite, Tailwind CSS, React Flow y panel <em>Coherence Guardian</em>.</li>
             <li><strong>Backend API:</strong> Python 3.12, FastAPI, validación Pydantic y protección de archivos.</li>
-            <li><strong>Motor Determinista:</strong> Pandas + Openpyxl + 5 skills modulares con <code>pytest</code>.</li>
-            <li><strong>Persistencia MVP:</strong> SQLite (eventos y trazas) + artefactos descargables + memoria Markdown.</li>
+            <li><strong>Motor Determinista:</strong> Pandas + Openpyxl + 6 skills modulares con <code>pytest</code> (10/10 OK).</li>
+            <li><strong>Persistencia MVP:</strong> SQLite (eventos, ejecuciones y alertas) + artefactos descargables + memoria Markdown.</li>
           </ul>
         </div>
 
@@ -588,8 +588,8 @@
           </div>
           <ul style="padding-left:1.25rem;color:var(--text-secondary);font-size:0.93rem;line-height:1.85;">
             <li><strong>Vertex AI (Gemini) + ADK:</strong> Proyecto <code>telefonica26mad-306</code> en <code>europe-west1</code> (listo al activar credenciales ADC).</li>
-            <li><strong>Cloud Run:</strong> Siguiente paso para publicar contenedor frontend + backend sin servidor.</li>
-            <li><strong>Cloud Storage:</strong> Destino desacoplado para conservar artefactos fuera del disco efímero.</li>
+            <li><strong>Cloud Scheduler (Lunes 09:00):</strong> Cron <code>0 9 * * 1</code> en <code>infra/cloud-scheduler-coherence.yaml</code>.</li>
+            <li><strong>Cloud Run y Cloud Storage:</strong> Siguiente paso para contenedor sin servidor y artefactos persistentes.</li>
             <li><strong>BigQuery y Cloud Logging:</strong> Evolución para analítica corporativa y auditoría centralizada.</li>
           </ul>
         </div>
@@ -618,16 +618,16 @@
         </div>
         <div class="card">
           <span class="badge badge-ok" style="margin-bottom:0.65rem;">2 · Piezas Certificadas</span>
-          <h3>Catálogo <code>src/skills/</code></h3>
+          <h3>Catálogo <code>src/skills/</code> (6 Skills)</h3>
           <p style="font-size:0.92rem;color:var(--text-secondary);">
-            5 skills iniciales (<code>excel_processor</code>, <code>data_validator</code>, <code>report_generator</code>, <code>workflow_executor</code>, <code>skill_discovery</code>) con versión, contrato y tests.
+            <code>excel_processor</code>, <code>data_validator</code>, <code>report_generator</code>, <code>workflow_executor</code>, <code>skill_discovery</code> y <code>coherence_guardian</code>.
           </p>
         </div>
         <div class="card">
-          <span class="badge badge-warn" style="margin-bottom:0.65rem;">3 · Conocimiento Gobernado</span>
-          <h3>Memoria Evolutiva</h3>
+          <span class="badge badge-warn" style="margin-bottom:0.65rem;">3 · Vigilancia Semanal</span>
+          <h3>Coherence Guardian (Lunes 09:00)</h3>
           <p style="font-size:0.92rem;color:var(--text-secondary);">
-            Solo cuando un workflow supera <code>pytest</code> y recibe aprobación humana se guarda su ficha en <code>knowledge/memory/</code> para acelerar futuros casos similares.
+            Audita cada lunes (<code>0 9 * * 1</code>) workflows y datos: repara automáticamente lo seguro (duplicados exactos, conexiones rotas) y lanza una <strong>alerta de confirmación humana</strong> si hay dudas.
           </p>
         </div>
       </div>
@@ -763,13 +763,13 @@
       <div class="grid-4">
         <div class="card">
           <span class="badge badge-ok" style="margin-bottom:0.5rem;">Calidad Verificada</span>
-          <div style="font-size:2.3rem;font-weight:900;color:var(--success);">8 / 8</div>
-          <p style="font-size:0.88rem;color:var(--text-secondary);">Pruebas automatizadas <code>pytest</code> (unitarias, integración y E2E) superadas en ~3,5 s.</p>
+          <div style="font-size:2.3rem;font-weight:900;color:var(--success);">10 / 10</div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Pruebas automatizadas <code>pytest</code> (skills, E2E y Coherence Guardian) superadas en ~3,7 s.</p>
         </div>
         <div class="card">
           <span class="badge badge-info" style="margin-bottom:0.5rem;">Reutilización</span>
-          <div style="font-size:2.3rem;font-weight:900;color:var(--accent);">5 Skills</div>
-          <p style="font-size:0.88rem;color:var(--text-secondary);">100% de cobertura con skills certificadas en el caso MVP de consolidación y validación.</p>
+          <div style="font-size:2.3rem;font-weight:900;color:var(--accent);">6 Skills</div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Incluye <code>coherence_guardian</code> semanal (Lunes 09:00 · <code>0 9 * * 1</code>) con auto-fix y alertas.</p>
         </div>
         <div class="card">
           <span class="badge badge-warn" style="margin-bottom:0.5rem;">Gobernanza Real</span>
