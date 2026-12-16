@@ -1,473 +1,970 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark" data-font="normal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FLOWFORGE AI — Presentación Hackathon Google Cloud</title>
+  <title>FLOWFORGE AI — Presentación Accesible · Hackathon Google Cloud</title>
   <style>
-    :root {
-      --navy: #020617;
-      --slate-900: #0f172a;
-      --slate-800: #1e293b;
-      --slate-400: #94a3b8;
-      --slate-200: #e2e8f0;
-      --cyan: #38bdf8;
-      --blue: #2563eb;
-      --violet: #818cf8;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --light-bg: #f8fafc;
-      --light-text: #0f172a;
-      --light-muted: #475569;
+    /* ==========================================================================
+       SISTEMA DE TEMAS Y ACCESIBILIDAD (WCAG 2.1 AA / AAA)
+       ========================================================================== */
+    :root, [data-theme="dark"] {
+      --bg: #030712;
+      --bg-alt: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #1e293b;
+      --border: #334155;
+      --border-strong: #64748b;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-contrast: #020617;
+      --violet: #a78bfa;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --focus-ring: #fde047;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-alt: #eef2f6;
+      --surface: #ffffff;
+      --surface-elevated: #f1f5f9;
+      --border: #cbd5e1;
+      --border-strong: #475569;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --accent: #0369a1;
+      --accent-strong: #075985;
+      --accent-contrast: #ffffff;
+      --violet: #6d28d9;
+      --success: #047857;
+      --success-bg: #d1fae5;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --focus-ring: #1d4ed8;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="contrast"] {
+      --bg: #000000;
+      --bg-alt: #000000;
+      --surface: #0a0a0a;
+      --surface-elevated: #141414;
+      --border: #ffffff;
+      --border-strong: #ffff00;
+      --text: #ffffff;
+      --text-secondary: #ffffff;
+      --accent: #00ffff;
+      --accent-strong: #00ffff;
+      --accent-contrast: #000000;
+      --violet: #ff99ff;
+      --success: #00ff66;
+      --success-bg: #002b11;
+      --warning: #ffff00;
+      --warning-bg: #333300;
+      --danger: #ff6666;
+      --danger-bg: #330000;
+      --focus-ring: #ffff00;
+      --shadow: none;
+    }
+
+    html[data-font="normal"] { font-size: 16px; }
+    html[data-font="large"] { font-size: 18.5px; }
+    html[data-font="xlarge"] { font-size: 21px; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--navy); color: #f8fafc; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+      animation: none !important; transition: none !important;
     }
 
-    /* Progress & Controls */
-    .progress-bar {
-      position: fixed; top: 0; left: 0; height: 4px; z-index: 50;
-      background: linear-gradient(90deg, var(--cyan), var(--violet));
-      transition: width 0.35s ease;
+    /* Enfoque de teclado altamente visible (WCAG 2.4.7 / 2.4.11) */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring) !important;
+      outline-offset: 3px !important;
+      border-radius: 6px;
     }
-    .controls {
-      position: fixed; bottom: 20px; right: 24px; z-index: 50;
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
-      border: 1px solid rgba(148,163,184,0.2); border-radius: 999px; padding: 6px 12px;
-      color: #f8fafc; font-size: 13px;
-    }
-    .controls button {
-      all: unset; cursor: pointer; padding: 5px 10px; border-radius: 999px;
-      transition: background 0.15s; font-weight: 600;
-    }
-    .controls button:hover { background: rgba(56,189,248,0.2); color: var(--cyan); }
-    .slide-counter { font-family: monospace; color: var(--slate-400); padding: 0 6px; }
 
-    /* Presenter Notes Drawer */
-    .notes-drawer {
-      position: fixed; bottom: 72px; right: 24px; width: 420px; max-width: calc(100vw - 48px);
-      max-height: 45vh; overflow-y: auto; z-index: 60;
-      background: rgba(2, 6, 23, 0.96); border: 1px solid rgba(56,189,248,0.35);
-      border-radius: 16px; padding: 18px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-      font-size: 13px; line-height: 1.6; color: var(--slate-200);
-      display: none;
+    /* Enlace para saltar navegación (WCAG 2.4.1) */
+    .skip-link {
+      position: absolute; top: -100px; left: 16px; z-index: 1000;
+      background: var(--focus-ring); color: #000; padding: 10px 18px;
+      font-weight: 800; border-radius: 8px; text-decoration: none;
     }
-    .notes-drawer.open { display: block; }
-    .notes-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--cyan); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .skip-link:focus { top: 12px; }
 
-    /* Slides */
-    .deck { position: relative; width: 100vw; height: 100vh; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* ==========================================================================
+       CABECERA Y BARRA DE ACCESIBILIDAD / ÍNDICE RÁPIDO
+       ========================================================================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+
+    .brand-mini {
+      display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 0.95rem;
+    }
+    .brand-badge {
+      width: 2rem; height: 2rem; border-radius: 8px;
+      background: var(--accent); color: var(--accent-contrast);
+      display: grid; place-items: center; font-weight: 900; font-size: 0.85rem;
+    }
+
+    .slide-tabs {
+      display: flex; align-items: center; gap: 0.35rem; overflow-x: auto; max-width: 100%;
+      padding: 2px;
+    }
+    .slide-tab {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid transparent; border-radius: 999px;
+      padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .slide-tab:hover { background: var(--surface-elevated); color: var(--text); }
+    .slide-tab[aria-selected="true"] {
+      background: var(--accent); color: var(--accent-contrast);
+      border-color: var(--accent); font-weight: 700;
+    }
+
+    .a11y-controls {
+      display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      background: var(--surface-elevated); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--accent); color: var(--accent-contrast); border-color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%; height: 4px; background: var(--surface-elevated);
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent); transition: width 0.25s ease;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR DE DIAPOSITIVAS (MODO PRESENTACIÓN vs MODO LECTURA CONTINUA)
+       ========================================================================== */
+    main {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      width: 100%; max-width: 1240px; margin: 0 auto; padding: 2rem 1.75rem 5.5rem;
+    }
+
     .slide {
-      position: absolute; inset: 0; padding: 56px 72px 84px;
-      display: flex; flex-direction: column; justify-content: center;
-      opacity: 0; pointer-events: none; transform: translateX(30px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-      overflow-y: auto;
+      display: none;
+      animation: fadeSlide 0.28s ease;
     }
-    .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
+    .slide.active { display: block; }
 
-    .slide.dark {
-      background: radial-gradient(circle at 15% 15%, rgba(56,189,248,0.12), transparent 42%),
-                  radial-gradient(circle at 85% 85%, rgba(129,140,248,0.12), transparent 42%),
-                  var(--navy);
-      color: #f8fafc;
+    body.scroll-mode main { display: block; padding-bottom: 3rem; }
+    body.scroll-mode .slide {
+      display: block !important;
+      margin-bottom: 3.5rem;
+      padding-bottom: 3rem;
+      border-bottom: 2px solid var(--border);
     }
-    .slide.light {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      color: var(--light-text);
+    body.scroll-mode .bottom-nav { display: none; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
+    /* ==========================================================================
+       TIPOGRAFÍA Y COMPONENTES VISUALES
+       ========================================================================== */
     .eyebrow {
-      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
-      color: var(--cyan); margin-bottom: 12px;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--accent); margin-bottom: 0.75rem;
     }
-    .slide.light .eyebrow { color: var(--blue); }
+    h1 { font-size: clamp(2.2rem, 4.8vw, 3.8rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 1rem; }
+    h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 0.65rem; }
+    h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.45rem; }
+    .lead { font-size: 1.12rem; color: var(--text-secondary); max-width: 78ch; margin-bottom: 1.75rem; }
 
-    h1 { font-size: clamp(38px, 5.2vw, 68px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
-    h2 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 10px; }
-    .subtitle { font-size: clamp(16px, 1.8vw, 21px); color: var(--slate-400); max-width: 780px; }
-    .slide.light .subtitle { color: var(--light-muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; }
 
-    .grad-text {
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem; box-shadow: var(--shadow);
     }
-
-    /* Cards & Grids */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 32px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 28px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 24px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 28px; }
-
-    .card-dark {
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148,163,184,0.16);
-      border-radius: 18px; padding: 24px;
+    .card-interactive {
+      cursor: pointer; text-align: left; width: 100%; color: inherit; font-family: inherit;
+      transition: transform 0.15s, border-color 0.15s;
     }
-    .card-light {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 28px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    .card-interactive:hover, .card-interactive[aria-expanded="true"] {
+      border-color: var(--accent); transform: translateY(-2px);
     }
 
-    /* Slide 1 Factory Graphic */
-    .factory-bar {
-      display: flex; align-items: center; gap: 16px; margin-top: 36px; flex-wrap: wrap;
+    .callout {
+      margin-top: 1.5rem; padding: 1.15rem 1.4rem; border-radius: 14px;
+      background: var(--surface-elevated); border-left: 5px solid var(--accent);
+      font-size: 1.02rem; font-weight: 600;
     }
-    .factory-pill {
-      padding: 12px 20px; border-radius: 14px; font-size: 14px; font-weight: 600;
-      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56,189,248,0.35);
-      display: flex; align-items: center; gap: 10px;
-    }
-    .factory-pill.core {
-      background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(129,140,248,0.2));
-      border-color: var(--cyan); box-shadow: 0 0 30px rgba(56,189,248,0.18);
-    }
-    .arrow-anim { color: var(--cyan); font-weight: 800; font-size: 20px; animation: pulse 1.8s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 0.45; transform: translateX(0); } 50% { opacity: 1; transform: translateX(4px); } }
 
-    .pillars { display: flex; gap: 28px; margin-top: 38px; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
-
-    /* Quote banner */
-    .quote-box {
-      margin-top: 32px; padding: 20px 26px; border-radius: 16px;
-      border-left: 4px solid var(--cyan); background: rgba(56,189,248,0.08);
-      font-size: 18px; font-weight: 600;
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid currentColor;
     }
-    .slide.light .quote-box { background: #eff6ff; border-left-color: var(--blue); color: #1e3a8a; }
+    .badge-ok { color: var(--success); background: var(--success-bg); }
+    .badge-warn { color: var(--warning); background: var(--warning-bg); }
+    .badge-err { color: var(--danger); background: var(--danger-bg); }
+    .badge-info { color: var(--accent); background: var(--surface-elevated); }
 
-    /* Flow steps */
-    .flow-row { display: flex; align-items: stretch; gap: 12px; margin-top: 34px; }
-    .flow-step {
-      flex: 1; padding: 20px 16px; border-radius: 16px; text-align: center;
-      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.18);
-      display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    /* Diagrama Fábrica Portada */
+    .hero-diagram {
+      margin: 1.75rem 0; padding: 1.5rem; border-radius: 18px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr auto 1.3fr auto 1fr; align-items: center; gap: 1rem;
     }
-    .flow-step .step-num { font-size: 11px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; }
-    .flow-step h4 { font-size: 15px; }
-    .flow-step p { font-size: 12px; color: var(--slate-400); }
-
-    /* Badges */
-    .tag {
-      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    .hero-box {
+      padding: 1rem 1.15rem; border-radius: 12px; background: var(--bg-alt);
+      border: 1px solid var(--border); text-align: center;
     }
-    .tag-green { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
-    .tag-cyan { background: rgba(56,189,248,0.14); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35); }
-    .tag-amber { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
-
-    .cta-btn {
-      display: inline-flex; align-items: center; gap: 10px; margin-top: 26px;
-      padding: 15px 28px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 16px;
-      background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #020617;
-      box-shadow: 0 12px 30px rgba(56,189,248,0.28); transition: transform 0.15s;
+    .hero-box.center {
+      border: 2px solid var(--accent); background: var(--surface-elevated);
     }
-    .cta-btn:hover { transform: translateY(-2px); }
+    .hero-arrow { font-size: 1.6rem; font-weight: 900; color: var(--accent); text-align: center; }
 
-    @media (max-width: 960px) {
-      .slide { padding: 36px 24px 84px; }
-      .grid-3, .grid-4, .grid-5, .grid-2 { grid-template-columns: 1fr; }
-      .flow-row { flex-direction: column; }
+    /* Paso a Paso Solución */
+    .pipeline {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.85rem;
+    }
+    .pipe-step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.15rem; position: relative;
+    }
+    .pipe-num {
+      display: inline-block; padding: 0.15rem 0.55rem; border-radius: 6px;
+      background: var(--accent); color: var(--accent-contrast);
+      font-size: 0.75rem; font-weight: 800; margin-bottom: 0.6rem;
+    }
+
+    /* Tablas accesibles */
+    .table-wrap { overflow-x: auto; margin-top: 0.75rem; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: var(--surface); }
+    th, td { padding: 0.65rem 0.85rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-elevated); font-weight: 700; color: var(--text); }
+    caption { text-align: left; padding: 0.65rem 0.85rem; font-weight: 700; background: var(--surface); border-bottom: 1px solid var(--border); }
+
+    /* Botones de acción */
+    .btn-primary {
+      background: var(--accent); color: var(--accent-contrast);
+      border: 2px solid var(--accent); border-radius: 10px;
+      padding: 0.65rem 1.2rem; font-size: 0.92rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;
+      text-decoration: none;
+    }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-elevated); color: var(--text);
+      border: 2px solid var(--border-strong); border-radius: 10px;
+      padding: 0.65rem 1.2rem; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;
+      text-decoration: none;
+    }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Panel de Notas del Presentador */
+    .notes-panel {
+      margin-top: 1.5rem; padding: 1.15rem 1.4rem; border-radius: 14px;
+      background: var(--bg-alt); border: 2px dashed var(--border-strong);
+    }
+    .notes-panel[hidden] { display: none; }
+
+    /* Barra inferior fija de navegación */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 0.65rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .kbd {
+      display: inline-block; padding: 0.1rem 0.4rem; border-radius: 4px;
+      border: 1px solid var(--border-strong); font-family: monospace; font-size: 0.75rem;
+    }
+
+    @media (max-width: 820px) {
+      .hero-diagram { grid-template-columns: 1fr; }
+      .hero-arrow { transform: rotate(90deg); }
+      .bottom-nav .shortcuts-hint { display: none; }
+    }
+
+    @media print {
+      .topbar, .bottom-nav, .skip-link { display: none !important; }
+      .slide { display: block !important; page-break-after: always; margin-bottom: 2rem; }
     }
   </style>
 </head>
 <body>
-  <div class="progress-bar" id="progress"></div>
+  <a href="#contenido-principal" class="skip-link">Saltar directamente al contenido de la diapositiva</a>
 
-  <div class="deck">
-    <!-- SLIDE 1: PORTADA -->
-    <section class="slide dark active" data-time="30 s" data-notes="Buenos días. Os presentamos FLOWFORGE AI, una plataforma diseñada para transformar procesos manuales en automatizaciones inteligentes. Nuestra idea parte de una pregunta sencilla: ¿y si, en lugar de desarrollar código desde cero ante cada tarea repetitiva, pudiéramos describir lo que necesitamos y que varios agentes especializados la construyan, la prueben y la dejen lista para ejecutar? Eso es FLOWFORGE AI.">
-      <div class="eyebrow">Hackathon Google Cloud · Proyecto Transversal</div>
-      <h1><span class="grad-text">FLOWFORGE AI</span></h1>
-      <p class="subtitle" style="margin-top:14px;color:#e2e8f0;font-weight:500;">
-        The Agentic Automation Factory — «Describe un proceso. Nuestros agentes construyen la automatización».
+  <!-- Región de anuncio para lectores de pantalla -->
+  <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- CABECERA ACCESIBLE CON ÍNDICE Y CONTROLES -->
+  <header class="topbar" role="banner">
+    <div class="brand-mini">
+      <span class="brand-badge" aria-hidden="true">FF</span>
+      <span>FLOWFORGE AI</span>
+    </div>
+
+    <nav aria-label="Índice de diapositivas">
+      <div class="slide-tabs" role="tablist" aria-label="Seleccionar diapositiva">
+        <button role="tab" class="slide-tab" aria-selected="true" aria-controls="slide-0" id="tab-0" onclick="goToSlide(0)">1. Inicio</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-1" id="tab-1" onclick="goToSlide(1)">2. Problema</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-2" id="tab-2" onclick="goToSlide(2)">3. Solución</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-3" id="tab-3" onclick="goToSlide(3)">4. Agentes</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-4" id="tab-4" onclick="goToSlide(4)">5. GCP</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-5" id="tab-5" onclick="goToSlide(5)">6. Memoria</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-6" id="tab-6" onclick="goToSlide(6)">7. Demo Vivo</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-7" id="tab-7" onclick="goToSlide(7)">8. Impacto</button>
+      </div>
+    </nav>
+
+    <div class="a11y-controls" role="group" aria-label="Opciones de visualización y accesibilidad">
+      <button type="button" class="ctrl-btn" id="btn-theme" onclick="cycleTheme()" title="Cambiar contraste de color">
+        🎨 Tema: <span id="theme-label">Oscuro</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="btn-font" onclick="cycleFont()" title="Cambiar tamaño de letra">
+        🔠 Texto: <span id="font-label">100%</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="btn-scroll" aria-pressed="false" onclick="toggleScrollMode()" title="Ver todas las diapositivas seguidas en modo documento">
+        📄 Vista Continua
+      </button>
+      <button type="button" class="ctrl-btn" id="btn-notes" aria-pressed="false" onclick="toggleNotes()" title="Mostrar u ocultar guion del presentador (Tecla N)">
+        🎤 Guion
+      </button>
+    </div>
+  </header>
+
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progress-bar" style="width: 12.5%;"></div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main id="contenido-principal" tabindex="-1">
+
+    <!-- DIAPOSITIVA 1: PORTADA -->
+    <section class="slide active" id="slide-0" role="tabpanel" aria-labelledby="tab-0" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 1 de 8 · Hackathon Google Cloud · 30 s</div>
+      <h1>FLOWFORGE AI</h1>
+      <p class="lead">
+        <strong>La Fábrica Agéntica de Automatización:</strong> describe un proceso manual en lenguaje natural, adjunta tus archivos y deja que cinco agentes especializados diseñen, prueben y gobiernen una automatización reutilizable.
       </p>
 
-      <div class="factory-bar">
-        <div class="factory-pill">📄 Procedimientos &amp; Excels</div>
-        <div class="arrow-anim">→</div>
-        <div class="factory-pill core">🤖 5 Agentes + Orquestador</div>
-        <div class="arrow-anim">→</div>
-        <div class="factory-pill">⚡ Workflow Validado &amp; Reutilizable</div>
+      <div class="hero-diagram" role="img" aria-label="Flujo principal: entran procedimientos manuales y archivos Excel, pasan por 5 agentes especializados y sale un workflow validado y reutilizable">
+        <div class="hero-box">
+          <div style="font-size:1.6rem;margin-bottom:0.3rem;" aria-hidden="true">📂</div>
+          <h3>Entrada Manual</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Instrucción en español + archivos Excel / CSV + reglas</p>
+        </div>
+        <div class="hero-arrow" aria-hidden="true">→</div>
+        <div class="hero-box center">
+          <span class="badge badge-info" style="margin-bottom:0.4rem;">Discover · Build · Automate</span>
+          <h3>Orquestación Multiagente</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Discovery · Architect · Developer · Testing · Governance</p>
+        </div>
+        <div class="hero-arrow" aria-hidden="true">→</div>
+        <div class="hero-box">
+          <div style="font-size:1.6rem;margin-bottom:0.3rem;" aria-hidden="true">✅</div>
+          <h3>Salida Verificada</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Excel consolidado + Informe de errores + Memoria reutilizable</p>
+        </div>
       </div>
-
-      <div class="pillars">
-        <span>Discover</span> · <span>Build</span> · <span>Automate</span>
-      </div>
-    </section>
-
-    <!-- SLIDE 2: EL PROBLEMA (FONDO CLARO) -->
-    <section class="slide light" data-time="1 min" data-notes="En una organización como Telefónica trabajamos con muchos procesos que combinan documentos, hojas de cálculo, validaciones e informes que se repiten cada semana o cada mes. Aunque sabemos que podrían automatizarse, hacerlo requiere analizar el procedimiento, escribir código, probarlo y mantenerlo. Además, distintos equipos acaban resolviendo problemas parecidos sin reutilizar lo que otros ya han construido.">
-      <div class="eyebrow">02 · El Problema</div>
-      <h2>Automatizar sigue requiriendo demasiado esfuerzo</h2>
-      <p class="subtitle">Los equipos de Operaciones, Finanzas, RRHH e Ingeniería pierden horas en tareas repetitivas que nunca llegan a automatizarse.</p>
 
       <div class="grid-3">
-        <div class="card-light">
-          <div style="font-size:28px;margin-bottom:12px;">📂</div>
-          <h3 style="margin-bottom:8px;">Información dispersa</h3>
-          <p style="font-size:14px;color:var(--light-muted);">Procedimientos, hojas de cálculo y reglas de negocio repartidos entre departamentos y documentos.</p>
+        <div class="card">
+          <h3>Transversal para Telefónica</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">Aplicable en Operaciones, Finanzas, Ingeniería, Tecnología, RRHH y Administración.</p>
         </div>
-        <div class="card-light">
-          <div style="font-size:28px;margin-bottom:12px;">⏱️</div>
-          <h3 style="margin-bottom:8px;">Procesos manuales</h3>
-          <p style="font-size:14px;color:var(--light-muted);">Consolidaciones, revisiones de calidad e informes que requieren intervención humana recurrente.</p>
+        <div class="card">
+          <h3>Cero Simulaciones</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">Cálculos ejecutados por scripts Python deterministas y verificados con <code>pytest</code>.</p>
         </div>
-        <div class="card-light">
-          <div style="font-size:28px;margin-bottom:12px;">🔁</div>
-          <h3 style="margin-bottom:8px;">Trabajo duplicado</h3>
-          <p style="font-size:14px;color:var(--light-muted);">Distintos equipos crean scripts aislados para problemas similares sin catálogo ni reutilización.</p>
+        <div class="card">
+          <h3>Gobernanza Humana</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">Separación estricta entre diseñar, probar, aprobar y ejecutar.</p>
         </div>
       </div>
 
-      <div class="quote-box">
-        «El problema no es solo realizar tareas manuales. Es el esfuerzo necesario para convertirlas en automatizaciones fiables y reutilizables».
-      </div>
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (30 s):</strong> «Buenos días. Os presentamos FLOWFORGE AI, una plataforma diseñada para transformar procesos manuales en automatizaciones reales. Partimos de una pregunta sencilla: ¿y si, en lugar de programar un script desde cero cada vez que surge una tarea repetitiva, pudiéramos explicarle lo que necesitamos a un equipo de agentes especializados que la construyan, la prueben y la dejen lista para reutilizar?»
+      </aside>
     </section>
 
-    <!-- SLIDE 3: LA SOLUCIÓN -->
-    <section class="slide dark" data-time="1 min" data-notes="Nuestra propuesta es FLOWFORGE AI. El usuario describe su necesidad en lenguaje natural y adjunta sus archivos. Los agentes interpretan los requisitos, diseñan el grafo de workflow, seleccionan skills reutilizables, ejecutan pruebas reales con pytest y aplican gobernanza antes de pedir aprobación humana. No devolvemos un texto: entregamos una automatización ejecutable y auditable.">
-      <div class="eyebrow">03 · Nuestra Solución</div>
-      <h2>De lenguaje natural a un <span class="grad-text">workflow ejecutable</span></h2>
-      <p class="subtitle">Un flujo extremo a extremo donde cada fase deja evidencia verificable antes de avanzar.</p>
+    <!-- DIAPOSITIVA 2: EL PROBLEMA -->
+    <section class="slide" id="slide-1" role="tabpanel" aria-labelledby="tab-1" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 2 de 8 · El Problema · 1 min</div>
+      <h2>Automatizar sigue requiriendo demasiado esfuerzo</h2>
+      <p class="lead">
+        En grandes organizaciones conviven cientos de procesos periódicos con hojas de cálculo, validaciones e informes que consumen horas cada semana.
+      </p>
 
-      <div class="flow-row">
-        <div class="flow-step">
-          <span class="step-num">Paso 1</span>
-          <h4>Solicitud + Archivos</h4>
-          <p>Instrucción en español y archivos Excel/CSV validados.</p>
-        </div>
-        <div class="flow-step">
-          <span class="step-num">Paso 2</span>
-          <h4>Análisis Agéntico</h4>
-          <p>Requisitos Pydantic + diseño de grafo React Flow.</p>
-        </div>
-        <div class="flow-step">
-          <span class="step-num">Paso 3</span>
-          <h4>Skills &amp; Pruebas</h4>
-          <p>Reutilización de scripts Python + suite real <code>pytest</code>.</p>
-        </div>
-        <div class="flow-step">
-          <span class="step-num">Paso 4</span>
-          <h4>Gobernanza</h4>
-          <p>Control de riesgos y aprobación humana obligatoria.</p>
-        </div>
-        <div class="flow-step" style="border-color:var(--green);">
-          <span class="step-num" style="color:var(--green);">Paso 5</span>
-          <h4>Resultados &amp; Memoria</h4>
-          <p>Excel consolidado, informe de errores y ficha en catálogo.</p>
-        </div>
+      <div class="grid-3">
+        <article class="card">
+          <span class="badge badge-warn" style="margin-bottom:0.75rem;">1 · Fricción documental</span>
+          <h3>Información dispersa</h3>
+          <p style="color:var(--text-secondary);font-size:0.95rem;">
+            Procedimientos en documentos sueltos, múltiples archivos Excel por región o área y criterios de validación difíciles de auditar.
+          </p>
+        </article>
+        <article class="card">
+          <span class="badge badge-err" style="margin-bottom:0.75rem;">2 · Coste operativo</span>
+          <h3>Procesos manuales</h3>
+          <p style="color:var(--text-secondary);font-size:0.95rem;">
+            Combinar ficheros, limpiar duplicados y detectar campos incompletos a mano introduce retrasos y errores humanos.
+          </p>
+        </article>
+        <article class="card">
+          <span class="badge badge-info" style="margin-bottom:0.75rem;">3 · Silos entre equipos</span>
+          <h3>Trabajo duplicado</h3>
+          <p style="color:var(--text-secondary);font-size:0.95rem;">
+            Distintos departamentos desarrollan macros o scripts parecidos desde cero sin un catálogo común ni pruebas reutilizables.
+          </p>
+        </article>
       </div>
+
+      <div class="callout">
+        «El problema no es solo realizar tareas manuales. Es la barrera técnica y de tiempo necesaria para convertirlas en automatizaciones fiables».
+      </div>
+
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (1 min):</strong> «En Telefónica trabajamos a diario con procesos que cruzan documentos, hojas Excel, validaciones e informes. Aunque sabemos que son automatizables, convertirlos en software fiable exige analizar requisitos, programar, probar y mantener. Y muchas veces varios equipos resuelven el mismo problema por separado. Queremos eliminar esa barrera».
+      </aside>
     </section>
 
-    <!-- SLIDE 4: ARQUITECTURA MULTIAGENTE -->
-    <section class="slide dark" data-time="1,5 min" data-notes="¿Por qué 5 agentes en lugar de una sola llamada al modelo? Porque separar responsabilidades garantiza especialización, trazabilidad, control de errores y reutilización. FlowForgeOrchestrator coordina el patrón /teamwork: Discovery estructura requisitos con Pydantic, Architect diseña el grafo React Flow, Developer busca skills aprobadas, Testing ejecuta pytest de verdad y Governance bloquea cualquier ejecución sin aprobación humana. Y los cálculos los ejecuta Python determinista, no el LLM.">
-      <div class="eyebrow">04 · Arquitectura Multiagente</div>
-      <h2>Cinco agentes especializados, <span class="grad-text">un objetivo común</span></h2>
-      <p class="subtitle">Coordinados por <code>FlowForgeOrchestrator</code> mediante los patrones <code>/teamwork</code> y <code>/run-workflow</code>.</p>
+    <!-- DIAPOSITIVA 3: LA SOLUCIÓN -->
+    <section class="slide" id="slide-2" role="tabpanel" aria-labelledby="tab-2" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 3 de 8 · Nuestra Solución · 1 min</div>
+      <h2>De una petición en lenguaje natural a un workflow ejecutable</h2>
+      <p class="lead">
+        FLOWFORGE AI no devuelve simplemente texto o código sin probar: entrega un proceso visual, verificado, aprobado y descargable.
+      </p>
 
-      <div class="grid-5">
-        <div class="card-dark" style="border-top:3px solid var(--cyan);">
-          <h4 style="color:var(--cyan);margin-bottom:8px;">1. Discovery</h4>
-          <p style="font-size:12px;color:var(--slate-400);">Interpreta el prompt y archivos en un contrato JSON validado con Pydantic.</p>
-        </div>
-        <div class="card-dark" style="border-top:3px solid var(--blue);">
-          <h4 style="color:#60a5fa;margin-bottom:8px;">2. Architect</h4>
-          <p style="font-size:12px;color:var(--slate-400);">Construye el grafo de nodos y dependencias listo para React Flow.</p>
-        </div>
-        <div class="card-dark" style="border-top:3px solid var(--violet);">
-          <h4 style="color:var(--violet);margin-bottom:8px;">3. Developer</h4>
-          <p style="font-size:12px;color:var(--slate-400);">Descubre y prioriza skills preaprobadas en <code>src/skills/</code> y memoria validada.</p>
-        </div>
-        <div class="card-dark" style="border-top:3px solid var(--green);">
-          <h4 style="color:var(--green);margin-bottom:8px;">4. Testing</h4>
-          <p style="font-size:12px;color:var(--slate-400);">Ejecuta <code>pytest</code> real y registra evidencia, duración y resultado.</p>
-        </div>
-        <div class="card-dark" style="border-top:3px solid var(--amber);">
-          <h4 style="color:var(--amber);margin-bottom:8px;">5. Governance</h4>
-          <p style="font-size:12px;color:var(--slate-400);">Valida extensiones, límites, permisos y exige aprobación humana.</p>
-        </div>
-      </div>
+      <ol class="pipeline" style="list-style:none;">
+        <li class="pipe-step">
+          <span class="pipe-num">Paso 1</span>
+          <h3>Describir y Adjuntar</h3>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">El empleado explica su proceso y sube sus archivos Excel/CSV (validando extensión y tamaño &le; 10 MB).</p>
+        </li>
+        <li class="pipe-step">
+          <span class="pipe-num">Paso 2</span>
+          <h3>Requisitos y Diseño</h3>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Los agentes extraen reglas estructuradas (Pydantic) y generan el grafo interactivo en React Flow.</p>
+        </li>
+        <li class="pipe-step">
+          <span class="pipe-num">Paso 3</span>
+          <h3>Skills y Pruebas</h3>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Se seleccionan skills Python deterministas del catálogo y se ejecuta la suite real de <code>pytest</code>.</p>
+        </li>
+        <li class="pipe-step">
+          <span class="pipe-num">Paso 4</span>
+          <h3>Gobernanza y Aprobación</h3>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Se evalúan riesgos y se bloquea cualquier ejecución hasta recibir confirmación explícita del usuario.</p>
+        </li>
+        <li class="pipe-step">
+          <span class="pipe-num">Paso 5</span>
+          <h3>Ejecución y Catálogo</h3>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Genera los archivos finales descargables y registra la solución en la memoria evolutiva.</p>
+        </li>
+      </ol>
 
-      <div class="quote-box" style="font-size:15px;">
-        <strong>Separación clave:</strong> IA para interpretar y planificar · Scripts Python deterministas para calcular y validar · Humano para aprobar.
-      </div>
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (1 min):</strong> «Con FLOWFORGE AI, cualquier persona describe qué necesita y adjunta sus archivos de ejemplo. Los agentes estructuran los requisitos, buscan herramientas reutilizables, diseñan el workflow, ejecutan pruebas reales y piden autorización antes de procesar los datos y entregar los archivos finales».
+      </aside>
     </section>
 
-    <!-- SLIDE 5: ARQUITECTURA TÉCNICA & GOOGLE CLOUD -->
-    <section class="slide dark" data-time="1 min" data-notes="Hemos diseñado una arquitectura modular y honesta: hoy el MVP completo funciona y está verificado localmente con FastAPI, SQLite, React Flow y nuestras 5 skills Python (8/8 tests superados). Al mismo tiempo, la configuración (agent-config.json) y las interfaces de persistencia están listas para el proyecto GCP telefonica26mad-306 en europe-west1 para activar Gemini en Vertex AI con ADK y escalar a Cloud Run y Cloud Storage.">
-      <div class="eyebrow">05 · Arquitectura Técnica &amp; Google Cloud</div>
-      <h2>Modular hoy, <span class="grad-text">preparada para escalar en GCP</span></h2>
-      <p class="subtitle">Transparencia total entre lo verificado en el MVP actual y la evolución gestionada en Google Cloud.</p>
+    <!-- DIAPOSITIVA 4: ARQUITECTURA MULTIAGENTE (INTERACTIVA Y ACCESIBLE) -->
+    <section class="slide" id="slide-3" role="tabpanel" aria-labelledby="tab-3" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 4 de 8 · Arquitectura Multiagente · 1,5 min</div>
+      <h2>Cinco agentes especializados + Orquestador</h2>
+      <p class="lead">
+        Pulsa o navega con <kbd class="kbd">Tab</kbd> sobre cada agente para inspeccionar por qué su responsabilidad está separada:
+      </p>
+
+      <div class="grid-5" role="group" aria-label="Tarjetas interactivas de los 5 agentes">
+        <button type="button" class="card card-interactive" aria-expanded="true" onclick="selectAgent(0, this)">
+          <span class="badge badge-info" style="margin-bottom:0.5rem;">Agente 1</span>
+          <h3>Discovery</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Comprende la necesidad y estructura requisitos.</p>
+        </button>
+        <button type="button" class="card card-interactive" aria-expanded="false" onclick="selectAgent(1, this)">
+          <span class="badge badge-info" style="margin-bottom:0.5rem;">Agente 2</span>
+          <h3>Architect</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Diseña nodos, conexiones y dependencias.</p>
+        </button>
+        <button type="button" class="card card-interactive" aria-expanded="false" onclick="selectAgent(2, this)">
+          <span class="badge badge-info" style="margin-bottom:0.5rem;">Agente 3</span>
+          <h3>Developer</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Prioriza skills reutilizables aprobadas.</p>
+        </button>
+        <button type="button" class="card card-interactive" aria-expanded="false" onclick="selectAgent(3, this)">
+          <span class="badge badge-ok" style="margin-bottom:0.5rem;">Agente 4</span>
+          <h3>Testing</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Ejecuta pruebas reales con evidencia.</p>
+        </button>
+        <button type="button" class="card card-interactive" aria-expanded="false" onclick="selectAgent(4, this)">
+          <span class="badge badge-warn" style="margin-bottom:0.5rem;">Agente 5</span>
+          <h3>Governance</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Audita seguridad y exige aprobación.</p>
+        </button>
+      </div>
+
+      <div id="agent-detail-box" class="callout" aria-live="polite">
+        <strong>1. Discovery Agent:</strong> Lee la instrucción y los archivos adjuntos para producir un contrato <code>DiscoveryResult</code> validado con Pydantic (objetivo, entradas, operaciones, reglas, salidas e información pendiente), sin inventar reglas de negocio.
+      </div>
+
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (1,5 min):</strong> «No hacemos una única llamada gigante a un LLM. Separamos en cinco agentes coordinados por FlowForgeOrchestrator (/teamwork): Discovery define el contrato de requisitos, Architect construye el grafo React Flow, Developer reutiliza skills probadas, Testing lanza pytest real y Governance bloquea cualquier acción sensible sin aprobación humana. Y los datos los procesa Python determinista, garantizando precisión matemática y ahorro de tokens».
+      </aside>
+    </section>
+
+    <!-- DIAPOSITIVA 5: ARQUITECTURA TÉCNICA Y GOOGLE CLOUD -->
+    <section class="slide" id="slide-4" role="tabpanel" aria-labelledby="tab-4" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 5 de 8 · Arquitectura Técnica y Google Cloud · 1 min</div>
+      <h2>Arquitectura modular verificada y preparada para GCP</h2>
+      <p class="lead">
+        Distinción transparente entre los componentes verificados localmente hoy y el despliegue gestionado en Google Cloud (<code>telefonica26mad-306</code> · <code>europe-west1</code>).
+      </p>
 
       <div class="grid-2">
-        <div class="card-dark" style="border-color:rgba(16,185,129,0.4);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <h3>Implementado y Verificado (MVP)</h3>
-            <span class="tag tag-green">Funcionando hoy</span>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+            <h3>Implementado y Verificado Hoy</h3>
+            <span class="badge badge-ok">✓ Operativo (MVP Local)</span>
           </div>
-          <ul style="font-size:14px;color:var(--slate-200);padding-left:18px;line-height:2;">
-            <li><strong>Frontend:</strong> React 18, TypeScript, Vite, Tailwind CSS, React Flow (7 pantallas)</li>
-            <li><strong>Backend:</strong> Python 3.12, FastAPI, Pydantic, API REST segura</li>
-            <li><strong>Skills:</strong> Pandas + Openpyxl deterministas con <code>pytest</code></li>
-            <li><strong>Persistencia local:</strong> SQLite + artefactos + memoria Markdown</li>
+          <ul style="padding-left:1.25rem;color:var(--text-secondary);font-size:0.93rem;line-height:1.85;">
+            <li><strong>Frontend (7 pantallas):</strong> React 18, TypeScript, Vite, Tailwind CSS y React Flow.</li>
+            <li><strong>Backend API:</strong> Python 3.12, FastAPI, validación Pydantic y protección de archivos.</li>
+            <li><strong>Motor Determinista:</strong> Pandas + Openpyxl + 5 skills modulares con <code>pytest</code>.</li>
+            <li><strong>Persistencia MVP:</strong> SQLite (eventos y trazas) + artefactos descargables + memoria Markdown.</li>
           </ul>
         </div>
-        <div class="card-dark" style="border-color:rgba(56,189,248,0.35);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
             <h3>Integración Google Cloud</h3>
-            <span class="tag tag-cyan">telefonica26mad-306 · europe-west1</span>
+            <span class="badge badge-info">☁️ Configurado en agent-config.json</span>
           </div>
-          <ul style="font-size:14px;color:var(--slate-200);padding-left:18px;line-height:2;">
-            <li><strong>Vertex AI + Gemini + ADK:</strong> Configurado en <code>agent-config.json</code> (pendiente activar ADC)</li>
-            <li><strong>Cloud Run:</strong> Siguiente fase para despliegue contenerizado</li>
-            <li><strong>Cloud Storage:</strong> Persistencia de artefactos fuera de disco efímero</li>
-            <li><strong>BigQuery &amp; Cloud Logging:</strong> Analítica y auditoría corporativa</li>
+          <ul style="padding-left:1.25rem;color:var(--text-secondary);font-size:0.93rem;line-height:1.85;">
+            <li><strong>Vertex AI (Gemini) + ADK:</strong> Proyecto <code>telefonica26mad-306</code> en <code>europe-west1</code> (listo al activar credenciales ADC).</li>
+            <li><strong>Cloud Run:</strong> Siguiente paso para publicar contenedor frontend + backend sin servidor.</li>
+            <li><strong>Cloud Storage:</strong> Destino desacoplado para conservar artefactos fuera del disco efímero.</li>
+            <li><strong>BigQuery y Cloud Logging:</strong> Evolución para analítica corporativa y auditoría centralizada.</li>
           </ul>
         </div>
       </div>
+
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (1 min):</strong> «Queremos ser 100% rigurosos con lo construido: hoy tenemos la aplicación completa funcionando y testeada de extremo a extremo con React, FastAPI, SQLite y nuestras 5 skills Python. Además, toda la configuración apunta ya a nuestro proyecto telefonica26mad-306 en europe-west1 para conectar Gemini en Vertex AI mediante ADC y desplegar en Cloud Run y Cloud Storage sin reescribir la arquitectura».
+      </aside>
     </section>
 
-    <!-- SLIDE 6: CONOCIMIENTO Y REUTILIZACIÓN -->
-    <section class="slide dark" data-time="1 min" data-notes="Lo que diferencia a FLOWFORGE AI de un chatbot que genera código es su memoria institucional. Usamos AGENTS.md como mapa compacto del repositorio, una biblioteca versionada de skills deterministas en src/skills/, y memoria evolutiva en knowledge/memory/. Solo cuando un workflow supera las pruebas y recibe aprobación humana se guarda como conocimiento validado para reutilizarlo en futuras solicitudes.">
-      <div class="eyebrow">06 · El Elemento Diferencial</div>
-      <h2>Una plataforma que <span class="grad-text">reutiliza lo que ya sabe hacer</span></h2>
+    <!-- DIAPOSITIVA 6: CONOCIMIENTO Y REUTILIZACIÓN -->
+    <section class="slide" id="slide-5" role="tabpanel" aria-labelledby="tab-5" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 6 de 8 · El Elemento Diferencial · 1 min</div>
+      <h2>Una plataforma que aprende y reutiliza lo validado</h2>
+      <p class="lead">
+        A diferencia de un asistente que genera scripts desechables en cada conversación, FLOWFORGE AI construye patrimonio técnico reutilizable.
+      </p>
 
       <div class="grid-3">
-        <div class="card-dark">
-          <div style="font-size:28px;margin-bottom:10px;">🗺️</div>
-          <h3 style="color:var(--cyan);margin-bottom:8px;">AGENTS.md</h3>
-          <p style="font-size:14px;color:var(--slate-400);">Mapa compacto del workspace (7 capas SDD) que indica dónde están las reglas y herramientas sin inflar el contexto ni los tokens.</p>
+        <div class="card">
+          <span class="badge badge-info" style="margin-bottom:0.65rem;">1 · Enrutador de Contexto</span>
+          <h3><code>AGENTS.md</code></h3>
+          <p style="font-size:0.92rem;color:var(--text-secondary);">
+            Mapa compacto de las 7 capas del repositorio. Permite localizar reglas, esquemas y herramientas sin cargar contexto innecesario ni desperdiciar tokens.
+          </p>
         </div>
-        <div class="card-dark">
-          <div style="font-size:28px;margin-bottom:10px;">🧩</div>
-          <h3 style="color:var(--violet);margin-bottom:8px;">Biblioteca de Skills</h3>
-          <p style="font-size:14px;color:var(--slate-400);">Componentes Python con contrato <code>SKILL.md</code>, scripts y pruebas. Se reutilizan entre áreas sin reescribir código.</p>
+        <div class="card">
+          <span class="badge badge-ok" style="margin-bottom:0.65rem;">2 · Piezas Certificadas</span>
+          <h3>Catálogo <code>src/skills/</code></h3>
+          <p style="font-size:0.92rem;color:var(--text-secondary);">
+            5 skills iniciales (<code>excel_processor</code>, <code>data_validator</code>, <code>report_generator</code>, <code>workflow_executor</code>, <code>skill_discovery</code>) con versión, contrato y tests.
+          </p>
         </div>
-        <div class="card-dark">
-          <div style="font-size:28px;margin-bottom:10px;">🧠</div>
-          <h3 style="color:var(--green);margin-bottom:8px;">Memoria Evolutiva</h3>
-          <p style="font-size:14px;color:var(--slate-400);">Fichas Markdown en <code>knowledge/memory/</code> creadas únicamente tras superar pruebas y aprobación explícita.</p>
+        <div class="card">
+          <span class="badge badge-warn" style="margin-bottom:0.65rem;">3 · Conocimiento Gobernado</span>
+          <h3>Memoria Evolutiva</h3>
+          <p style="font-size:0.92rem;color:var(--text-secondary);">
+            Solo cuando un workflow supera <code>pytest</code> y recibe aprobación humana se guarda su ficha en <code>knowledge/memory/</code> para acelerar futuros casos similares.
+          </p>
         </div>
       </div>
 
-      <div class="quote-box">
-        «No construimos automatizaciones aisladas. Construimos una plataforma que acumula conocimiento y permite reutilizarlas».
+      <div class="callout">
+        «No construimos automatizaciones aisladas. Construimos una plataforma que acumula conocimiento validado y permite reutilizarlo en toda la empresa».
       </div>
+
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (1 min):</strong> «Nuestro diferencial son tres piezas trabajando juntas: AGENTS.md para reducir consumo de contexto, una biblioteca de skills Python certificadas y una memoria evolutiva en Markdown que solo registra soluciones probadas y aprobadas por una persona. En la segunda petición similar, FLOWFORGE reutiliza en vez de reinventar».
+      </aside>
     </section>
 
-    <!-- SLIDE 7: DEMO EN DIRECTO -->
-    <section class="slide dark" data-time="3 min" data-notes="Pasamos ahora a la demostración práctica. Tenemos 3 Excels sintéticos de Operaciones (Norte, Centro y Sur) con 8 registros totales, 2 duplicados y 3 errores de validación intencionados. Vamos a lanzar /teamwork para ver a los 5 agentes colaborar, inspeccionar el workflow, aprobar explícitamente la ejecución y descargar el consolidado y el informe de incidencias.">
-      <div class="eyebrow">07 · Demostración Práctica</div>
-      <h2>De tres Excel a una <span class="grad-text">automatización real</span></h2>
-      <p class="subtitle">Escenario verificado con datasets sintéticos en <code>inputs/flowforge-examples/excel-consolidation/</code>.</p>
+    <!-- DIAPOSITIVA 7: DEMO INTERACTIVA INTEGRADA (SIN SALIR DE LA DIAPOSITIVA) -->
+    <section class="slide" id="slide-6" role="tabpanel" aria-labelledby="tab-6" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 7 de 8 · Demostración en Directo · 3 min</div>
+      <h2>Pruébalo aquí mismo: Consolidación de 3 Excels</h2>
+      <p class="lead">
+        Ejecución interactiva sobre los datos reales de <code>operaciones_norte.xlsx</code>, <code>operaciones_centro.xlsx</code> y <code>operaciones_sur.xlsx</code> (8 registros de entrada).
+      </p>
 
-      <div class="grid-3" style="margin-top:26px;">
-        <div class="card-dark">
-          <span class="tag tag-cyan">Entrada</span>
-          <h4 style="margin:10px 0 6px;">3 archivos Excel (8 filas)</h4>
-          <p style="font-size:13px;color:var(--slate-400);"><code>operaciones_norte.xlsx</code>, <code>centro.xlsx</code> y <code>sur.xlsx</code> con duplicados y errores.</p>
+      <div class="card" style="margin-bottom:1.15rem;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+          <div>
+            <strong>Pasos de la demo:</strong> sigue el orden de gobernanza real (Analizar &rarr; Aprobar &rarr; Ejecutar).
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            <button type="button" class="btn-primary" id="demo-btn-analyze" onclick="runInlineAnalyze()">
+              1. Analizar (/teamwork)
+            </button>
+            <button type="button" class="btn-secondary" id="demo-btn-approve" onclick="runInlineApprove()" disabled>
+              2. Aprobar Gobernanza
+            </button>
+            <button type="button" class="btn-primary" id="demo-btn-exec" onclick="runInlineExecute()" disabled>
+              3. Ejecutar (/run-workflow)
+            </button>
+            <a href="demo-presentacion.html" target="_blank" rel="noopener" class="btn-secondary">
+              ↗ Abrir consola completa
+            </a>
+          </div>
         </div>
-        <div class="card-dark">
-          <span class="tag tag-amber">Proceso</span>
-          <h4 style="margin:10px 0 6px;">/teamwork → Aprobación → /run-workflow</h4>
-          <p style="font-size:13px;color:var(--slate-400);">Consolidación por <code>record_id</code>, validación de campos obligatorios, rangos y estados.</p>
-        </div>
-        <div class="card-dark">
-          <span class="tag tag-green">Salida Real</span>
-          <h4 style="margin:10px 0 6px;">6 consolidados · 2 dups · 3 errores</h4>
-          <p style="font-size:13px;color:var(--slate-400);">Descarga directa de Excel consolidado e informe de validación Markdown/Excel.</p>
+
+        <div id="demo-status-bar" style="margin-top:1rem;padding:0.75rem 1rem;border-radius:10px;background:var(--bg-alt);border:1px solid var(--border);font-size:0.9rem;" aria-live="polite">
+          Estado actual: <strong>Listo para iniciar análisis multiagente</strong> sobre los 3 archivos Excel sintéticos.
         </div>
       </div>
 
-      <div>
-        <a class="cta-btn" href="demo-presentacion.html" target="_blank">
-          ▶ Abrir Demo Interactiva en Vivo (demo-presentacion.html)
-        </a>
+      <!-- Resultados desplegados tras ejecutar -->
+      <div id="demo-output" hidden>
+        <div class="grid-4" style="margin-bottom:1rem;">
+          <div class="card" style="padding:1rem;">
+            <div style="font-size:0.78rem;color:var(--text-secondary);">Filas Leídas</div>
+            <div style="font-size:1.8rem;font-weight:900;">8</div>
+          </div>
+          <div class="card" style="padding:1rem;">
+            <div style="font-size:0.78rem;color:var(--text-secondary);">Duplicados Eliminados</div>
+            <div style="font-size:1.8rem;font-weight:900;color:var(--accent);">2</div>
+          </div>
+          <div class="card" style="padding:1rem;">
+            <div style="font-size:0.78rem;color:var(--text-secondary);">Registros Consolidados</div>
+            <div style="font-size:1.8rem;font-weight:900;color:var(--success);">6</div>
+          </div>
+          <div class="card" style="padding:1rem;">
+            <div style="font-size:0.78rem;color:var(--text-secondary);">Errores Detectados</div>
+            <div style="font-size:1.8rem;font-weight:900;color:var(--warning);">3</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption>Informe de Incidencias Detectadas (Duplicados + Validación de Reglas)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tipo</th>
+                <th scope="col">ID Registro</th>
+                <th scope="col">Archivo Origen</th>
+                <th scope="col">Motivo Verificado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-info">🔁 Duplicado</span></td>
+                <td><code>OP-1001</code></td>
+                <td><code>operaciones_centro.xlsx</code></td>
+                <td>Clave <code>record_id</code> duplicada (conservado primer registro de Norte)</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-info">🔁 Duplicado</span></td>
+                <td><code>OP-1004</code></td>
+                <td><code>operaciones_sur.xlsx</code></td>
+                <td>Clave <code>record_id</code> duplicada (conservado primer registro de Centro)</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-err">⚠️ Validación</span></td>
+                <td><code>OP-1002</code></td>
+                <td><code>operaciones_norte.xlsx</code></td>
+                <td>Campo obligatorio <code>responsable</code> vacío / nulo</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-err">⚠️ Validación</span></td>
+                <td><code>OP-1003</code></td>
+                <td><code>operaciones_norte.xlsx</code></td>
+                <td>Importe <code>-150.0 €</code> inferior al mínimo permitido (<code>0 €</code>)</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-err">⚠️ Validación</span></td>
+                <td><code>OP-1005</code></td>
+                <td><code>operaciones_centro.xlsx</code></td>
+                <td>Estado <code>INVALIDO</code> fuera del catálogo permitido</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:0.9rem;">
+          <button type="button" class="btn-secondary" onclick="downloadInlineReport()">⬇ Descargar Informe Markdown (.md)</button>
+        </div>
       </div>
+
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (3 min):</strong> «Veámoslo funcionando aquí mismo. Pulsamos Analizar: los 5 agentes estructuran los requisitos, seleccionan excel_processor, data_validator y report_generator y ejecutan las pruebas. Fijaos en que el botón Ejecutar está bloqueado hasta que aprobamos explícitamente Gobernanza. Aprobamos, ejecutamos y obtenemos el resultado exacto: de 8 filas en 3 Excels, elimina 2 duplicados, consolida 6 registros únicos, señala los 3 errores exactos y nos permite descargar el informe».
+      </aside>
     </section>
 
-    <!-- SLIDE 8: IMPACTO Y EVOLUCIÓN -->
-    <section class="slide dark" data-time="1 min" data-notes="Para cerrar: estos son nuestros indicadores reales obtenidos en pruebas, sin porcentajes inventados. Tenemos 8 de 8 pruebas superadas, 5 skills reutilizables aprobadas, separación estricta entre generación y ejecución, y artefactos reales descargables. Nuestro objetivo es que automatizar deje de ser un proyecto aislado para convertirse en una capacidad transversal en Telefónica. Muchas gracias.">
-      <div class="eyebrow">08 · Impacto, Métricas Reales y Evolución</div>
-      <h2>De prototipo de hackathon a <span class="grad-text">capacidad corporativa</span></h2>
+    <!-- DIAPOSITIVA 8: IMPACTO Y CIERRE -->
+    <section class="slide" id="slide-7" role="tabpanel" aria-labelledby="tab-7" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 8 de 8 · Impacto y Evolución · 1 min</div>
+      <h2>Resultados verificados hoy y hoja de ruta</h2>
+      <p class="lead">
+        Métricas reales medidas sobre la batería de pruebas del proyecto, sin estimaciones inventadas.
+      </p>
 
       <div class="grid-4">
-        <div class="card-dark">
-          <div style="font-size:12px;color:var(--slate-400);text-transform:uppercase;">Pruebas Verificadas</div>
-          <div style="font-size:34px;font-weight:800;color:var(--green);margin:6px 0;">8 / 8</div>
-          <div style="font-size:12px;color:var(--slate-400);">Suite <code>pytest</code> unitaria, integración y E2E superada en 3,5 s.</div>
+        <div class="card">
+          <span class="badge badge-ok" style="margin-bottom:0.5rem;">Calidad Verificada</span>
+          <div style="font-size:2.3rem;font-weight:900;color:var(--success);">8 / 8</div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Pruebas automatizadas <code>pytest</code> (unitarias, integración y E2E) superadas en ~3,5 s.</p>
         </div>
-        <div class="card-dark">
-          <div style="font-size:12px;color:var(--slate-400);text-transform:uppercase;">Skills Reutilizables</div>
-          <div style="font-size:34px;font-weight:800;color:var(--cyan);margin:6px 0;">5</div>
-          <div style="font-size:12px;color:var(--slate-400);">Aprobadas y listas para reutilizar (100% reutilización en el caso MVP).</div>
+        <div class="card">
+          <span class="badge badge-info" style="margin-bottom:0.5rem;">Reutilización</span>
+          <div style="font-size:2.3rem;font-weight:900;color:var(--accent);">5 Skills</div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">100% de cobertura con skills certificadas en el caso MVP de consolidación y validación.</p>
         </div>
-        <div class="card-dark">
-          <div style="font-size:12px;color:var(--slate-400);text-transform:uppercase;">Gobernanza</div>
-          <div style="font-size:34px;font-weight:800;color:var(--amber);margin:6px 0;">403</div>
-          <div style="font-size:12px;color:var(--slate-400);">Bloqueo verificado de toda ejecución sin aprobación explícita.</div>
+        <div class="card">
+          <span class="badge badge-warn" style="margin-bottom:0.5rem;">Gobernanza Real</span>
+          <div style="font-size:2.3rem;font-weight:900;color:var(--warning);">HTTP 403</div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Bloqueo comprobado por test si se intenta ejecutar sin aprobación humana previa.</p>
         </div>
-        <div class="card-dark">
-          <div style="font-size:12px;color:var(--slate-400);text-transform:uppercase;">Próximos Pasos</div>
-          <div style="font-size:20px;font-weight:800;color:var(--violet);margin:12px 0 8px;">GCP Producción</div>
-          <div style="font-size:12px;color:var(--slate-400);">Activar ADC Vertex AI, Cloud Run, Cloud Storage y nuevos conectores.</div>
+        <div class="card">
+          <span class="badge badge-info" style="margin-bottom:0.5rem;">Siguientes Pasos</span>
+          <div style="font-size:1.35rem;font-weight:900;margin:0.45rem 0;">Escala Corporativa</div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Activar ADC Vertex AI, desplegar en Cloud Run / GCS y sumar conectores autorizados.</p>
         </div>
       </div>
 
-      <div class="quote-box" style="margin-top:34px;text-align:center;border-left:none;border:1px solid rgba(56,189,248,0.35);">
+      <div class="callout" style="margin-top:1.75rem;text-align:center;font-size:1.12rem;">
         «FLOWFORGE AI no solo utiliza inteligencia artificial para trabajar más rápido.<br />
-        Utiliza agentes de IA para construir las herramientas con las que trabajaremos mañana».
+        Utiliza agentes de IA para construir las herramientas gobernadas con las que trabajaremos mañana».
       </div>
+
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (1 min):</strong> «Estos son los datos reales que hemos verificado: 8 de 8 pruebas automáticas superadas, 5 skills reutilizables listas, bloqueo real por gobernanza sin aprobación humana y artefactos descargables. El siguiente paso es activar ADC con Vertex AI y llevar el contenedor a Cloud Run para convertir la automatización en una capacidad compartida por toda Telefónica. Muchas gracias».
+      </aside>
     </section>
-  </div>
 
-  <!-- Presenter Notes -->
-  <div class="notes-drawer" id="notes-drawer">
-    <div class="notes-header">
-      <span>Notas del Presentador (<span id="note-time"></span>)</span>
-      <button onclick="toggleNotes()" style="all:unset;cursor:pointer;color:#94a3b8;">✕</button>
+  </main>
+
+  <!-- BARRA INFERIOR DE NAVEGACIÓN -->
+  <footer class="bottom-nav" role="contentinfo">
+    <div style="display:flex;align-items:center;gap:0.65rem;">
+      <button type="button" class="btn-secondary" id="prev-btn" onclick="prevSlide()" aria-label="Diapositiva anterior">
+        &larr; Anterior
+      </button>
+      <span id="slide-indicator" style="font-weight:700;font-size:0.9rem;min-width:5.5rem;text-align:center;" aria-live="off">
+        1 / 8
+      </span>
+      <button type="button" class="btn-primary" id="next-btn" onclick="nextSlide()" aria-label="Siguiente diapositiva">
+        Siguiente &rarr;
+      </button>
     </div>
-    <p id="note-text"></p>
-  </div>
 
-  <!-- Bottom Controls -->
-  <div class="controls">
-    <button onclick="prevSlide()" title="Anterior (←)">←</button>
-    <span class="slide-counter" id="counter">1 / 8</span>
-    <button onclick="nextSlide()" title="Siguiente (→)">→</button>
-    <button onclick="toggleNotes()" title="Notas del presentador (N)">🎤 Notas</button>
-    <button onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
-  </div>
+    <div class="shortcuts-hint" style="font-size:0.8rem;color:var(--text-secondary);">
+      Atajos: <kbd class="kbd">&larr;</kbd> <kbd class="kbd">&rarr;</kbd> navegar · <kbd class="kbd">1</kbd>–<kbd class="kbd">8</kbd> ir a diapositiva · <kbd class="kbd">N</kbd> guion · <kbd class="kbd">F</kbd> pantalla completa
+    </div>
+  </footer>
 
   <script>
     const slides = Array.from(document.querySelectorAll('.slide'));
+    const tabs = Array.from(document.querySelectorAll('.slide-tab'));
+    const announcer = document.getElementById('live-announcer');
     let current = 0;
 
-    function updateSlide() {
-      slides.forEach((s, i) => s.classList.toggle('active', i === current));
-      document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
-      document.getElementById('progress').style.width = `${((current + 1) / slides.length) * 100}%`;
-      document.getElementById('note-text').textContent = slides[current].dataset.notes || '';
-      document.getElementById('note-time').textContent = slides[current].dataset.time || '';
+    const themes = [
+      { id: 'dark', label: 'Oscuro' },
+      { id: 'light', label: 'Claro' },
+      { id: 'contrast', label: 'Alto Contraste' }
+    ];
+    let themeIdx = 0;
+
+    const fonts = [
+      { id: 'normal', label: '100%' },
+      { id: 'large', label: '115%' },
+      { id: 'xlarge', label: '130%' }
+    ];
+    let fontIdx = 0;
+
+    const AGENT_DETAILS = [
+      '<strong>1. Discovery Agent:</strong> Lee la instrucción y los archivos adjuntos para producir un contrato <code>DiscoveryResult</code> validado con Pydantic (objetivo, entradas, operaciones, reglas, salidas e información pendiente), sin inventar reglas de negocio.',
+      '<strong>2. Architect Agent:</strong> Transforma los requisitos en un grafo estructurado (<code>WorkflowPlan</code>) con nodos, entradas, salidas, dependencias y puntos de aprobación, representable directamente en React Flow.',
+      '<strong>3. Developer Agent:</strong> Consulta el catálogo <code>src/skills/</code> mediante <code>skill_discovery</code> y la memoria validada para reutilizar herramientas certificadas antes de proponer código nuevo.',
+      '<strong>4. Testing Agent:</strong> Ejecuta la suite real de <code>pytest</code> sobre las skills seleccionadas y registra resultado real, duración en milisegundos y evidencia verificable.',
+      '<strong>5. Governance Agent:</strong> Comprueba extensiones permitidas, límites de tamaño (10 MB), ausencia de código no aprobado y bloquea con HTTP 403 cualquier ejecución sin aprobación humana.'
+    ];
+
+    function announce(msg) {
+      announcer.textContent = '';
+      setTimeout(() => { announcer.textContent = msg; }, 40);
     }
 
-    function nextSlide() { if (current < slides.length - 1) { current++; updateSlide(); } }
-    function prevSlide() { if (current > 0) { current--; updateSlide(); } }
-    function toggleNotes() { document.getElementById('notes-drawer').classList.toggle('open'); }
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      current = index;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      tabs.forEach((t, i) => t.setAttribute('aria-selected', i === current ? 'true' : 'false'));
+      document.getElementById('slide-indicator').textContent = `${current + 1} / ${slides.length}`;
+      document.getElementById('progress-bar').style.width = `${((current + 1) / slides.length) * 100}%`;
+      document.getElementById('prev-btn').disabled = current === 0;
+      document.getElementById('next-btn').disabled = current === slides.length - 1;
+
+      const heading = slides[current].querySelector('h1, h2');
+      announce(`Diapositiva ${current + 1} de ${slides.length}: ${heading ? heading.textContent : ''}`);
+    }
+
+    function nextSlide() { if (current < slides.length - 1) goToSlide(current + 1); }
+    function prevSlide() { if (current > 0) goToSlide(current - 1); }
+
+    function cycleTheme() {
+      themeIdx = (themeIdx + 1) % themes.length;
+      document.documentElement.setAttribute('data-theme', themes[themeIdx].id);
+      document.getElementById('theme-label').textContent = themes[themeIdx].label;
+      announce(`Tema cambiado a ${themes[themeIdx].label}`);
+    }
+
+    function cycleFont() {
+      fontIdx = (fontIdx + 1) % fonts.length;
+      document.documentElement.setAttribute('data-font', fonts[fontIdx].id);
+      document.getElementById('font-label').textContent = fonts[fontIdx].label;
+      announce(`Tamaño de texto ajustado al ${fonts[fontIdx].label}`);
+    }
+
+    function toggleScrollMode() {
+      const enabled = document.body.classList.toggle('scroll-mode');
+      document.getElementById('btn-scroll').setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      announce(enabled ? 'Vista continua activada: mostrando las 8 diapositivas en una sola página' : 'Modo diapositivas activado');
+    }
+
+    function toggleNotes() {
+      const btn = document.getElementById('btn-notes');
+      const open = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+      document.querySelectorAll('.notes-panel').forEach(p => { p.hidden = !open; });
+      announce(open ? 'Guion del presentador visible' : 'Guion del presentador oculto');
+    }
+
+    function selectAgent(idx, btn) {
+      btn.parentElement.querySelectorAll('.card-interactive').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      btn.setAttribute('aria-expanded', 'true');
+      document.getElementById('agent-detail-box').innerHTML = AGENT_DETAILS[idx];
+    }
+
+    async function runInlineAnalyze() {
+      const status = document.getElementById('demo-status-bar');
+      const btnAnalyze = document.getElementById('demo-btn-analyze');
+      btnAnalyze.disabled = true;
+      document.getElementById('demo-output').hidden = true;
+
+      const phases = [
+        'Discovery Agent: contrato Pydantic generado (4 operaciones detectadas)...',
+        'Architect + Developer: grafo de 5 nodos y 100% skills aprobadas seleccionadas...',
+        'Testing + Governance: 8/8 pruebas pytest superadas · Riesgo bajo · Pendiente de tu aprobación.'
+      ];
+      for (const msg of phases) {
+        status.innerHTML = `Estado actual: <strong>${msg}</strong>`;
+        await new Promise(r => setTimeout(r, 380));
+      }
+      document.getElementById('demo-btn-approve').disabled = false;
+      document.getElementById('demo-btn-approve').focus();
+      btnAnalyze.disabled = false;
+    }
+
+    function runInlineApprove() {
+      const btnApprove = document.getElementById('demo-btn-approve');
+      btnApprove.disabled = true;
+      btnApprove.textContent = '✓ Aprobado';
+      document.getElementById('demo-btn-exec').disabled = false;
+      document.getElementById('demo-status-bar').innerHTML = 'Estado actual: <strong>Workflow aprobado explícitamente por el usuario. Listo para ejecutar (/run-workflow).</strong>';
+      document.getElementById('demo-btn-exec').focus();
+    }
+
+    function runInlineExecute() {
+      document.getElementById('demo-output').hidden = false;
+      document.getElementById('demo-status-bar').innerHTML = 'Estado actual: <strong>Ejecución completada — 6 registros consolidados, 2 duplicados eliminados y 3 errores documentados.</strong>';
+    }
+
+    function downloadInlineReport() {
+      const md = [
+        '# Informe de Consolidación y Validación — FLOWFORGE AI',
+        '',
+        '- Filas leídas: 8 (operaciones_norte.xlsx, operaciones_centro.xlsx, operaciones_sur.xlsx)',
+        '- Duplicados eliminados: 2 (OP-1001, OP-1004)',
+        '- Registros consolidados: 6',
+        '- Errores de validación: 3 (OP-1002 responsable vacío, OP-1003 importe -150€, OP-1005 estado INVALIDO)'
+      ].join('\n');
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'informe_validacion_flowforge.md';
+      a.click();
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (['INPUT', 'TEXTAREA', 'BUTTON', 'A'].includes(document.activeElement?.tagName) && e.key === ' ') return;
+      if (document.body.classList.contains('scroll-mode')) return;
+
+      if (e.key === 'ArrowRight') nextSlide();
       else if (e.key === 'ArrowLeft') prevSlide();
+      else if (e.key === 'Home') goToSlide(0);
+      else if (e.key === 'End') goToSlide(slides.length - 1);
+      else if (e.key >= '1' && e.key <= '8') goToSlide(Number(e.key) - 1);
       else if (e.key.toLowerCase() === 'n') toggleNotes();
-      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      }
     });
 
-    updateSlide();
+    goToSlide(0);
   </script>
 </body>
 </html>
