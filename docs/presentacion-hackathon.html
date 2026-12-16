@@ -351,13 +351,14 @@
     <nav aria-label="Índice de diapositivas">
       <div class="slide-tabs" role="tablist" aria-label="Seleccionar diapositiva">
         <button role="tab" class="slide-tab" aria-selected="true" aria-controls="slide-0" id="tab-0" onclick="goToSlide(0)">1. Inicio</button>
-        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-1" id="tab-1" onclick="goToSlide(1)">2. Problema</button>
-        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-2" id="tab-2" onclick="goToSlide(2)">3. Solución</button>
-        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-3" id="tab-3" onclick="goToSlide(3)">4. Agentes</button>
-        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-4" id="tab-4" onclick="goToSlide(4)">5. GCP</button>
-        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-5" id="tab-5" onclick="goToSlide(5)">6. Memoria</button>
-        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-6" id="tab-6" onclick="goToSlide(6)">7. Demo Vivo</button>
-        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-7" id="tab-7" onclick="goToSlide(7)">8. Impacto</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-arch" id="tab-arch" onclick="goToSlide(1)">2. Estructura SDD</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-1" id="tab-1" onclick="goToSlide(2)">3. Problema</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-2" id="tab-2" onclick="goToSlide(3)">4. Solución</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-3" id="tab-3" onclick="goToSlide(4)">5. Agentes</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-4" id="tab-4" onclick="goToSlide(5)">6. GCP Vivo</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-5" id="tab-5" onclick="goToSlide(6)">7. Memoria</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-6" id="tab-6" onclick="goToSlide(7)">8. Demo Vivo</button>
+        <button role="tab" class="slide-tab" aria-selected="false" aria-controls="slide-7" id="tab-7" onclick="goToSlide(8)">9. Impacto</button>
       </div>
     </nav>
 
@@ -429,6 +430,53 @@
 
       <aside class="notes-panel" hidden>
         <strong>🎤 Qué decir (30 s):</strong> «Buenos días. Os presentamos FLOWFORGE AI, una plataforma diseñada para transformar procesos manuales en automatizaciones reales. Partimos de una pregunta sencilla: ¿y si, en lugar de programar un script desde cero cada vez que surge una tarea repetitiva, pudiéramos explicarle lo que necesitamos a un equipo de agentes especializados que la construyan, la prueben y la dejen lista para reutilizar?»
+      </aside>
+    </section>
+
+    <!-- DIAPOSITIVA 2: CÓMO SE CONSTRUYÓ Y ESTRUCTURA DEL PROYECTO (SDD 7 CAPAS) -->
+    <section class="slide" id="slide-arch" role="tabpanel" aria-labelledby="tab-arch" aria-roledescription="diapositiva">
+      <div class="eyebrow">Diapositiva 2 de 9 · Cómo se Construyó y Estructura Real (SDD 7 Capas) · 1 min</div>
+      <h2>Construido sobre Especificaciones (<code>.md</code>) y 7 Capas</h2>
+      <p class="lead">
+        El proyecto no es código suelto: parte de requisitos en Markdown que gobiernan cómo trabajan los agentes, las skills y el despliegue en Google Cloud.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge badge-info" style="margin-bottom:0.65rem;">1 · Documentos .md que definen el proyecto</span>
+          <h3>Base de Requisitos y Gobierno</h3>
+          <ul style="padding-left:1.2rem;color:var(--text-secondary);font-size:0.88rem;line-height:1.85;">
+            <li><code>inputs/CHALLENGE_BRIEF.md</code> — Requisitos funcionales, caso MVP, seguridad y criterios de aceptación.</li>
+            <li><code>docs/DISCOVERY.md</code> — Decisiones cerradas en <code>/grill-me</code> y datasets auditados.</li>
+            <li><code>AGENTS.md</code> y <code>docs/llms.txt</code> — Mapa compacto de 7 capas y endpoints API para ahorrar tokens.</li>
+            <li><code>.agents/rules/*.md</code> — Reglas SDD de solo lectura (seguridad, OAuth delegado, gobernanza).</li>
+            <li><code>PROJECT_STATUS.md</code> y <code>docs/*.md</code> — Estado incremental, arquitectura, guía de Gemini Enterprise y limitaciones.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-ok" style="margin-bottom:0.65rem;">2 · Cómo funciona y dónde está cada pieza</span>
+          <h3>Árbol Real del Repositorio</h3>
+          <pre style="font-size:0.78rem;line-height:1.55;overflow-x:auto;padding:0.85rem;border-radius:10px;background:var(--bg-alt);border:1px solid var(--border);color:var(--text);">thelook-starter-kit/ (FLOWFORGE AI)
+├── AGENTS.md · README.md · PROJECT_STATUS.md
+├── .agents/rules/          # Reglas SDD de gobernanza
+├── inputs/
+│   ├── CHALLENGE_BRIEF.md  # Requisitos del proyecto
+│   └── flowforge-examples/ # 3 Excels + CSV + reglas_validacion.md
+├── docs/                   # DISCOVERY.md, llms.txt, gemini-enterprise.md...
+├── knowledge/              # catalog.md, patterns/, workflows/, memory/
+├── infra/                  # cloud-scheduler-coherence.yaml (Lunes 09:00)
+└── src/
+    ├── skills/             # 6 skills Python + SKILL.md + pytest
+    ├── agents/             # Orquestador + 5 especialistas + adk_app.py
+    ├── flowforge_adk_agent/# Paquete ADK EN VIVO en Agent Engine
+    ├── backend/            # FastAPI + SQLite + tests E2E (12/12 OK)
+    └── frontend/           # React + Vite + React Flow (8 pantallas)</pre>
+        </div>
+      </div>
+
+      <aside class="notes-panel" hidden>
+        <strong>🎤 Qué decir (1 min):</strong> «Antes de ver el problema y la demo, así es como construimos FLOWFORGE AI siguiendo Spec-Driven Development en 7 capas: partimos de nuestros requisitos en inputs/CHALLENGE_BRIEF.md y docs/DISCOVERY.md, usamos AGENTS.md como mapa compacto, definimos 6 skills certificadas en src/skills/, el orquestador con 5 subagentes desplegado en Vertex AI Agent Engine y Gemini Enterprise, y nuestra app React + FastAPI verificada con 12 pruebas pytest».
       </aside>
     </section>
 
@@ -810,7 +858,7 @@
     </div>
 
     <div class="shortcuts-hint" style="font-size:0.8rem;color:var(--text-secondary);">
-      Atajos: <kbd class="kbd">&larr;</kbd> <kbd class="kbd">&rarr;</kbd> navegar · <kbd class="kbd">1</kbd>–<kbd class="kbd">8</kbd> ir a diapositiva · <kbd class="kbd">N</kbd> guion · <kbd class="kbd">F</kbd> pantalla completa
+      Atajos: <kbd class="kbd">&larr;</kbd> <kbd class="kbd">&rarr;</kbd> navegar · <kbd class="kbd">1</kbd>–<kbd class="kbd">9</kbd> ir a diapositiva · <kbd class="kbd">N</kbd> guion · <kbd class="kbd">F</kbd> pantalla completa
     </div>
   </footer>
 
@@ -907,7 +955,7 @@
       const phases = [
         'Discovery Agent: contrato Pydantic generado (4 operaciones detectadas)...',
         'Architect + Developer: grafo de 5 nodos y 100% skills aprobadas seleccionadas...',
-        'Testing + Governance: 8/8 pruebas pytest superadas · Riesgo bajo · Pendiente de tu aprobación.'
+        'Testing + Governance: 12/12 pruebas pytest superadas · Riesgo bajo · Pendiente de tu aprobación.'
       ];
       for (const msg of phases) {
         status.innerHTML = `Estado actual: <strong>${msg}</strong>`;
@@ -956,7 +1004,7 @@
       else if (e.key === 'ArrowLeft') prevSlide();
       else if (e.key === 'Home') goToSlide(0);
       else if (e.key === 'End') goToSlide(slides.length - 1);
-      else if (e.key >= '1' && e.key <= '8') goToSlide(Number(e.key) - 1);
+      else if (e.key >= '1' && e.key <= '9') goToSlide(Number(e.key) - 1);
       else if (e.key.toLowerCase() === 'n') toggleNotes();
       else if (e.key.toLowerCase() === 'f') {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
