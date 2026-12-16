@@ -1,7 +1,12 @@
 # FLOWFORGE AI — Estado del Proyecto
 
 ## Fase actual
-- **MVP Completo (Fases 1 a 6 verificadas localmente)** + **Presentación visual interactiva**
+- **MVP Completo + Agente Multiagente Desplegado EN VIVO en Vertex AI Agent Engine y Gemini Enterprise**
+
+## Despliegue en Vivo (Google Cloud)
+- **Vertex AI Agent Engine (`europe-west1`):** `projects/1055367870199/locations/europe-west1/reasoningEngines/6565229009427234816`
+- **Gemini Enterprise App (`global`):** `projects/1055367870199/locations/global/collections/default_collection/engines/flowforge-ai_1797431904659/assistants/default_assistant/agents/17047153427432126072`
+- **Subagentes ADK activos dentro de `flowforge_orchestrator`:** `discovery_agent`, `architect_agent`, `developer_agent`, `testing_agent`, `governance_agent`.
 
 ## Decisiones arquitectónicas
 - **Integración con `thelook-starter-kit`:** Todo el código reside en `src/` (`src/backend/`, `src/frontend/`, `src/agents/`, `src/skills/`), la documentación en `docs/`, los ejemplos sintéticos en `inputs/flowforge-examples/` y el catálogo/memoria en `knowledge/`, respetando `.agents/rules/` como solo lectura.

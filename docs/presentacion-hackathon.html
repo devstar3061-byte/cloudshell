@@ -583,14 +583,14 @@
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
-            <h3>Integración Google Cloud y Gemini Enterprise</h3>
-            <span class="badge badge-info">☁️ telefonica26mad-306 · europe-west1</span>
+            <h3>Desplegado en Google Cloud y Gemini Enterprise</h3>
+            <span class="badge badge-ok">✓ EN VIVO · telefonica26mad-306</span>
           </div>
           <ul style="padding-left:1.25rem;color:var(--text-secondary);font-size:0.93rem;line-height:1.85;">
-            <li><strong>Google ADK &rarr; Vertex AI Agent Engine:</strong> Despliegue del wrapper <code>adk_app.py</code> en <code>reasoningEngines</code>.</li>
-            <li><strong>Registro en Gemini Enterprise:</strong> Alta como <em>Custom agent via Agent Engine</em> con OAuth delegado por usuario (<code>user_delegated</code>).</li>
+            <li><strong>Vertex AI Agent Engine (EN VIVO):</strong> <code>flowforge_orchestrator</code> + 5 subagentes ADK en <code>europe-west1</code> (<code>reasoningEngines/6565229009427234816</code>).</li>
+            <li><strong>Gemini Enterprise (EN VIVO):</strong> Registrado en la app corporativa <code>FLOWFORGE AI</code> (<code>agents/17047153427432126072</code>).</li>
             <li><strong>Cloud Scheduler (Lunes 09:00):</strong> Cron <code>0 9 * * 1</code> en <code>infra/cloud-scheduler-coherence.yaml</code>.</li>
-            <li><strong>Cloud Run, GCS y BigQuery:</strong> Contenedor para la app visual React Flow, artefactos persistentes y analítica.</li>
+            <li><strong>Siguiente fase:</strong> Desplegar la app visual React Flow en Cloud Run + artefactos en Cloud Storage.</li>
           </ul>
         </div>
       </div>
