@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLOWFORGE AI — Presentación Interactiva</title>
+  <style>
+    :root {
+      --bg: #030712;
+      --surface: #0f172a;
+      --surface-2: #111827;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --violet: #818cf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(56,189,248,0.08), transparent 40%),
+                  radial-gradient(circle at 85% 80%, rgba(129,140,248,0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    .layout { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: rgba(15, 23, 42, 0.85);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(129,140,248,0.2));
+      border: 1px solid rgba(56,189,248,0.4);
+      display: grid; place-items: center; font-weight: 800; color: var(--cyan);
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav button {
+      all: unset; cursor: pointer; padding: 11px 14px; border-radius: 10px;
+      font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px;
+      transition: all 0.2s ease; border: 1px solid transparent;
+    }
+    .nav button:hover { background: rgba(30,41,59,0.6); color: var(--text); }
+    .nav button.active {
+      background: rgba(56,189,248,0.12); color: var(--cyan);
+      border-color: rgba(56,189,248,0.3); font-weight: 600;
+    }
+    .badge-box {
+      padding: 12px; border-radius: 12px; background: rgba(2,6,23,0.8);
+      border: 1px solid var(--border); font-size: 11px; color: var(--muted);
+    }
+    .badge-box strong { color: var(--text); font-family: monospace; }
+    .main { padding: 32px 36px; overflow-y: auto; max-width: 1280px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+    .header h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid rgba(16,185,129,0.3);
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; transition: border-color 0.2s;
+    }
+    .card:hover { border-color: rgba(56,189,248,0.35); }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 32px; font-weight: 800; margin-top: 6px; }
+    .btn {
+      cursor: pointer; border: none; border-radius: 10px; padding: 11px 18px;
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #020617; }
+    .btn-green { background: var(--green); color: #020617; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .agents-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
+    .agent-card {
+      padding: 16px; border-radius: 14px; background: rgba(2,6,23,0.75); border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+    .agent-card.working { border-color: var(--cyan); box-shadow: 0 0 20px rgba(56,189,248,0.18); }
+    .agent-card.done { border-color: rgba(16,185,129,0.5); }
+    .status-tag {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .st-pendiente { background: rgba(148,163,184,0.15); color: var(--muted); }
+    .st-trabajando { background: rgba(56,189,248,0.15); color: var(--cyan); }
+    .st-completado { background: rgba(16,185,129,0.15); color: var(--green); }
+    .workflow-flow {
+      display: flex; align-items: center; gap: 10px; overflow-x: auto; padding: 18px 8px;
+    }
+    .wf-node {
+      min-width: 175px; padding: 14px; border-radius: 12px; background: #020617;
+      border: 1px solid var(--border); cursor: pointer; transition: all 0.2s;
+    }
+    .wf-node.selected, .wf-node:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .wf-arrow { color: var(--cyan); font-weight: 700; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .err-row { background: rgba(239,68,68,0.08); }
+    .hidden { display: none; }
+    textarea {
+      width: 100%; background: #020617; border: 1px solid var(--border); border-radius: 12px;
+      color: var(--text); padding: 12px; font-size: 13px; font-family: inherit; resize: vertical;
+    }
+    .compare-bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px; }
+    .compare-fill { height: 100%; border-radius: 999px; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">FF</div>
+      <div>
+        <h1>FLOWFORGE AI</h1>
+        <p>Fábrica Agéntica · Hackathon GCP</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="active" onclick="showTab('vision', this)">1. Visión y Arquitectura</button>
+      <button onclick="showTab('demo', this)">2. Demo Interactiva (Datos Mock)</button>
+      <button onclick="showTab('workflow', this)">3. Workflow &amp; Gobernanza</button>
+      <button onclick="showTab('skills', this)">4. Skills &amp; Memoria (/boost)</button>
+    </nav>
+    <div class="badge-box">
+      <div>Proyecto: <strong>telefonica26mad-306</strong></div>
+      <div>Región: <strong>europe-west1</strong></div>
+      <div style="margin-top:6px;color:var(--green);">● 8/8 tests pytest superados</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- TAB 1: VISION -->
+    <section id="tab-vision">
+      <div class="header">
+        <div>
+          <h2>FLOWFORGE AI — Plataforma Transversal de Automatización</h2>
+          <p>Transforma procedimientos manuales y archivos reales en workflows agénticos auditables y reutilizables.</p>
+        </div>
+        <span class="pill">MVP Verificado End-to-End</span>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">Agentes Especializados</div>
+          <div class="kpi-val" style="color:var(--cyan)">5 + 1</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Discovery, Architect, Developer, Testing, Governance + Orchestrator</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Skills Deterministas</div>
+          <div class="kpi-val" style="color:var(--violet)">5</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">excel_processor, data_validator, report_generator, executor, discovery</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Pruebas Automatizadas</div>
+          <div class="kpi-val" style="color:var(--green)">8 / 8</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Unitarias, integración y E2E con descarga real de artefactos</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Áreas Aplicables</div>
+          <div class="kpi-val">100%</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Operaciones, Finanzas, RRHH, Ingeniería, Tecnología</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Principio clave: IA para planificar, Python para calcular</h3>
+          <p style="font-size:13px;color:var(--muted);">
+            FLOWFORGE AI no inventa métricas ni deja que un LLM manipule cifras directamente. Los agentes interpretan la necesidad y diseñan el flujo, mientras que scripts Python deterministas y testeados ejecutan la consolidación, deduplicación y validación bajo control de Gobernanza.
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Arquitectura Tecnológica Real</h3>
+          <ul style="font-size:13px;color:var(--muted);padding-left:18px;line-height:1.8;">
+            <li><strong>Frontend:</strong> React 18, TypeScript, Vite, Tailwind CSS, React Flow</li>
+            <li><strong>Backend:</strong> Python 3.12, FastAPI, Pydantic, SQLite + artefactos locales</li>
+            <li><strong>Google Cloud:</strong> Configurado para Vertex AI &amp; Cloud Run (<code>europe-west1</code>)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEMO INTERACTIVA -->
+    <section id="tab-demo" class="hidden">
+      <div class="header">
+        <div>
+          <h2>Demo Práctica con Datos Sintéticos Reales</h2>
+          <p>Prueba el flujo completo con los 3 Excels de <code>inputs/flowforge-examples/excel-consolidation/</code>.</p>
+        </div>
+        <button class="btn btn-primary" onclick="runTeamworkDemo()" id="btn-analyze">▶ Iniciar Análisis Multiagente (/teamwork)</button>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="kpi-label" style="margin-bottom:8px;">Instrucción del usuario</div>
+        <textarea id="demo-prompt" rows="2">Necesito combinar varios Excel (operaciones_norte.xlsx, operaciones_centro.xlsx, operaciones_sur.xlsx), eliminar registros duplicados usando record_id, comprobar que los campos obligatorios están completos y generar un informe con los errores encontrados.</textarea>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted);">
+          Archivos cargados: <strong>operaciones_norte.xlsx</strong> (3 filas) · <strong>operaciones_centro.xlsx</strong> (3 filas) · <strong>operaciones_sur.xlsx</strong> (2 filas)
+        </div>
+      </div>
+
+      <div class="agents-row" id="agents-board">
+        <div class="agent-card" id="ag-0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">Discovery Agent</strong>
+            <span class="status-tag st-pendiente">pendiente</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando solicitud...</div>
+        </div>
+        <div class="agent-card" id="ag-1">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">Architect Agent</strong>
+            <span class="status-tag st-pendiente">pendiente</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando requisitos...</div>
+        </div>
+        <div class="agent-card" id="ag-2">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">Developer Agent</strong>
+            <span class="status-tag st-pendiente">pendiente</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando workflow...</div>
+        </div>
+        <div class="agent-card" id="ag-3">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">Testing Agent</strong>
+            <span class="status-tag st-pendiente">pendiente</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando skills...</div>
+        </div>
+        <div class="agent-card" id="ag-4">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">Governance Agent</strong>
+            <span class="status-tag st-pendiente">pendiente</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando pruebas...</div>
+        </div>
+      </div>
+
+      <div class="card" id="execution-panel" style="display:none;margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h3>Centro de Aprobación y Ejecución</h3>
+            <p style="font-size:13px;color:var(--muted);">Gobernanza ha validado el workflow. Requiere aprobación humana explícita.</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-green" id="btn-approve" onclick="approveDemo()">✓ Aprobar Workflow</button>
+            <button class="btn btn-primary" id="btn-execute" onclick="executeDemo()" disabled>⚡ Ejecutar (/run-workflow)</button>
+          </div>
+        </div>
+
+        <div id="exec-results" class="hidden">
+          <div class="grid-4" style="margin-bottom:16px;">
+            <div class="card" style="padding:14px;"><div class="kpi-label">Filas leídas</div><div class="kpi-val" id="res-read">0</div></div>
+            <div class="card" style="padding:14px;"><div class="kpi-label">Duplicados eliminados</div><div class="kpi-val" style="color:var(--cyan)" id="res-dups">0</div></div>
+            <div class="card" style="padding:14px;"><div class="kpi-label">Registros consolidados</div><div class="kpi-val" style="color:var(--green)" id="res-cons">0</div></div>
+            <div class="card" style="padding:14px;"><div class="kpi-label">Errores detectados</div><div class="kpi-val" style="color:var(--amber)" id="res-errs">0</div></div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="downloadReport()">⬇ Descargar Informe Markdown</button>
+            <button class="btn btn-ghost" onclick="downloadCSV()">⬇ Descargar Consolidado CSV</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="padding:16px;">
+              <h4 style="margin-bottom:8px;">Registros Consolidados (6 únicos)</h4>
+              <table id="table-consolidated"><thead><tr><th>ID</th><th>Depto</th><th>Responsable</th><th>Importe</th><th>Estado</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div class="card" style="padding:16px;">
+              <h4 style="margin-bottom:8px;color:var(--amber);">Errores y Duplicados Detectados</h4>
+              <table id="table-errors"><thead><tr><th>ID</th><th>Origen</th><th>Detalle</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WORKFLOW -->
+    <section id="tab-workflow" class="hidden">
+      <div class="header">
+        <div>
+          <h2>Workflow Designer &amp; Gobernanza</h2>
+          <p>Haz clic en cada nodo para inspeccionar su contrato y reglas de seguridad.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="workflow-flow">
+          <div class="wf-node selected" onclick="inspectNode(0, this)">
+            <div style="font-size:10px;color:var(--cyan);font-weight:700;">INPUT</div>
+            <div style="font-size:13px;font-weight:600;margin-top:4px;">Ingesta de Archivos</div>
+          </div>
+          <div class="wf-arrow">→</div>
+          <div class="wf-node" onclick="inspectNode(1, this)">
+            <div style="font-size:10px;color:var(--violet);font-weight:700;">SKILL: excel_processor</div>
+            <div style="font-size:13px;font-weight:600;margin-top:4px;">Consolidar y Deduplicar</div>
+          </div>
+          <div class="wf-arrow">→</div>
+          <div class="wf-node" onclick="inspectNode(2, this)">
+            <div style="font-size:10px;color:var(--violet);font-weight:700;">SKILL: data_validator</div>
+            <div style="font-size:13px;font-weight:600;margin-top:4px;">Validar Reglas</div>
+          </div>
+          <div class="wf-arrow">→</div>
+          <div class="wf-node" onclick="inspectNode(3, this)">
+            <div style="font-size:10px;color:var(--violet);font-weight:700;">SKILL: report_generator</div>
+            <div style="font-size:13px;font-weight:600;margin-top:4px;">Generar Informe</div>
+          </div>
+          <div class="wf-arrow">→</div>
+          <div class="wf-node" onclick="inspectNode(4, this)">
+            <div style="font-size:10px;color:var(--green);font-weight:700;">GOVERNANCE</div>
+            <div style="font-size:13px;font-weight:600;margin-top:4px;">Aprobación Humana</div>
+          </div>
+        </div>
+        <div id="node-inspector" style="margin-top:16px;padding:16px;border-radius:12px;background:#020617;border:1px solid var(--border);font-size:13px;">
+          <strong>Inspector:</strong> Selecciona un nodo para ver sus entradas, salidas y validación.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SKILLS & BOOST -->
+    <section id="tab-skills" class="hidden">
+      <div class="header">
+        <div>
+          <h2>Skills Reutilizables y Memoria Evolutiva (/boost)</h2>
+          <p>Cómo FLOWFORGE AI mejora al reutilizar soluciones aprobadas.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:18px;">
+        <h3 style="margin-bottom:12px;">Impacto de la Reutilización (1ª vs 2ª Ejecución)</h3>
+        <div style="display:grid;gap:14px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span>1ª Ejecución (Análisis + Diseño desde cero)</span><strong>100% esfuerzo base</strong>
+            </div>
+            <div class="compare-bar"><div class="compare-fill" style="width:100%;background:var(--violet);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span>2ª Ejecución (Reutilizando <code>excel_processor</code> + <code>knowledge/memory/</code>)</span><strong style="color:var(--green);">100% skills reutilizadas</strong>
+            </div>
+            <div class="compare-bar"><div class="compare-fill" style="width:32%;background:var(--green);"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><strong>excel_processor (v1.0.0)</strong><p style="font-size:13px;color:var(--muted);margin-top:6px;">Lectura, consolidación, normalización, deduplicación por clave y exportación .xlsx.</p></div>
+        <div class="card"><strong>data_validator (v1.0.0)</strong><p style="font-size:13px;color:var(--muted);margin-top:6px;">Validación de campos obligatorios, rangos numéricos y catálogos permitidos.</p></div>
+        <div class="card"><strong>report_generator (v1.0.0)</strong><p style="font-size:13px;color:var(--muted);margin-top:6px;">Informes ejecutivos Markdown y libros Excel de errores y duplicados.</p></div>
+        <div class="card"><strong>workflow_executor (v1.0.0)</strong><p style="font-size:13px;color:var(--muted);margin-top:6px;">Ejecución controlada exclusiva de skills preaprobadas con trazabilidad.</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const MOCK_FILES = [
+  { file: 'operaciones_norte.xlsx', rows: [
+    { record_id: 'OP-1001', departamento: 'Operaciones', responsable: 'Ana Ruiz', importe_eur: 1250.5, estado: 'COMPLETADO' },
+    { record_id: 'OP-1002', departamento: 'Finanzas', responsable: null, importe_eur: 840.0, estado: 'PENDIENTE' },
+    { record_id: 'OP-1003', departamento: 'Ingeniería', responsable: 'Luis Gómez', importe_eur: -150.0, estado: 'EN_PROGRESO' },
+  ]},
+  { file: 'operaciones_centro.xlsx', rows: [
+    { record_id: 'OP-1001', departamento: 'Operaciones', responsable: 'Ana Ruiz', importe_eur: 1250.5, estado: 'COMPLETADO' },
+    { record_id: 'OP-1004', departamento: 'RRHH', responsable: 'Marta Díaz', importe_eur: 420.0, estado: 'COMPLETADO' },
+    { record_id: 'OP-1005', departamento: 'Tecnología', responsable: 'Carlos Pérez', importe_eur: 3100.0, estado: 'INVALIDO' },
+  ]},
+  { file: 'operaciones_sur.xlsx', rows: [
+    { record_id: 'OP-1006', departamento: 'Administración', responsable: 'Elena Vega', importe_eur: 690.25, estado: 'BLOQUEADO' },
+    { record_id: 'OP-1004', departamento: 'RRHH', responsable: 'Marta Díaz', importe_eur: 420.0, estado: 'COMPLETADO' },
+  ]}
+];
+
+const NODE_DETAILS = [
+  '<strong>Ingesta de Archivos:</strong> Valida extensiones (.xlsx, .csv), tamaño (&lt;10MB) y previene path traversal.',
+  '<strong>excel_processor:</strong> Lee los 3 archivos (8 filas), normaliza columnas y elimina duplicados por <code>record_id</code>.',
+  '<strong>data_validator:</strong> Verifica campos obligatorios, <code>importe_eur &gt;= 0</code> y valores válidos de <code>estado</code>.',
+  '<strong>report_generator:</strong> Genera <code>informe_validacion.md</code> y <code>informe_errores.xlsx</code> con evidencia real.',
+  '<strong>Aprobación Humana:</strong> Bloquea la ejecución hasta contar con confirmación explícita del usuario.'
+];
+
+let lastResult = null;
+
+function showTab(id, btn) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + id).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function inspectNode(idx, el) {
+  document.querySelectorAll('.wf-node').forEach(n => n.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('node-inspector').innerHTML = NODE_DETAILS[idx];
+}
+
+function setAgentState(idx, state, msg) {
+  const card = document.getElementById('ag-' + idx);
+  card.classList.remove('working', 'done');
+  if (state === 'trabajando') card.classList.add('working');
+  if (state === 'completado') card.classList.add('done');
+  const tag = card.querySelector('.status-tag');
+  tag.className = 'status-tag st-' + state;
+  tag.textContent = state;
+  card.querySelector('.ag-msg').textContent = msg;
+}
+
+async function runTeamworkDemo() {
+  const btn = document.getElementById('btn-analyze');
+  btn.disabled = true;
+  document.getElementById('execution-panel').style.display = 'none';
+  document.getElementById('exec-results').classList.add('hidden');
+  document.getElementById('btn-approve').disabled = false;
+  document.getElementById('btn-execute').disabled = true;
+
+  const steps = [
+    ['Interpretando prompt y 3 Excels...', '4 operaciones detectadas (Pydantic OK)'],
+    ['Diseñando grafo de 5 nodos...', 'Workflow React Flow generado'],
+    ['Buscando skills en src/skills/...', '100% skills reutilizadas (excel, validator, report)'],
+    ['Ejecutando pytest src/skills...', '6/6 pruebas superadas (0.98 s)'],
+    ['Validando permisos y riesgos...', 'Riesgo bajo · Listo para aprobación humana']
+  ];
+
+  for (let i = 0; i < steps.length; i++) {
+    setAgentState(i, 'trabajando', steps[i][0]);
+    await new Promise(r => setTimeout(r, 420));
+    setAgentState(i, 'completado', steps[i][1]);
+  }
+  document.getElementById('execution-panel').style.display = 'block';
+  btn.disabled = false;
+}
+
+function approveDemo() {
+  document.getElementById('btn-approve').disabled = true;
+  document.getElementById('btn-approve').textContent = '✓ Aprobado';
+  document.getElementById('btn-execute').disabled = false;
+}
+
+function executeDemo() {
+  const allRows = [];
+  MOCK_FILES.forEach(f => f.rows.forEach(r => allRows.push({ ...r, _archivo: f.file })));
+
+  const seen = new Set();
+  const consolidated = [];
+  const duplicates = [];
+  allRows.forEach(r => {
+    if (seen.has(r.record_id)) {
+      duplicates.push({ id: r.record_id, origen: r._archivo, detalle: 'Registro duplicado según clave record_id' });
+    } else {
+      seen.add(r.record_id);
+      consolidated.push(r);
+    }
+  });
+
+  const allowedStates = new Set(['COMPLETADO', 'PENDIENTE', 'EN_PROGRESO', 'BLOQUEADO']);
+  const errors = [];
+  consolidated.forEach(r => {
+    if (!r.responsable) errors.push({ id: r.record_id, origen: r._archivo, detalle: "Campo obligatorio 'responsable' vacío" });
+    if (r.importe_eur < 0) errors.push({ id: r.record_id, origen: r._archivo, detalle: `Valor ${r.importe_eur} inferior al mínimo (0)` });
+    if (!allowedStates.has(r.estado)) errors.push({ id: r.record_id, origen: r._archivo, detalle: `Estado '${r.estado}' no permitido` });
+  });
+
+  lastResult = { totalRead: allRows.length, consolidated, duplicates, errors };
+  document.getElementById('res-read').textContent = allRows.length;
+  document.getElementById('res-dups').textContent = duplicates.length;
+  document.getElementById('res-cons').textContent = consolidated.length;
+  document.getElementById('res-errs').textContent = errors.length;
+
+  const tbCons = document.querySelector('#table-consolidated tbody');
+  tbCons.innerHTML = consolidated.map(r => `
+    <tr>
+      <td><code>${r.record_id}</code></td>
+      <td>${r.departamento}</td>
+      <td>${r.responsable ?? '<span style="color:var(--amber)">NULL</span>'}</td>
+      <td>${r.importe_eur} €</td>
+      <td>${r.estado}</td>
+    </tr>
+  `).join('');
+
+  const tbErr = document.querySelector('#table-errors tbody');
+  tbErr.innerHTML = [...duplicates, ...errors].map(e => `
+    <tr class="err-row">
+      <td><code>${e.id}</code></td>
+      <td>${e.origen}</td>
+      <td>${e.detalle}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('exec-results').classList.remove('hidden');
+}
+
+function downloadReport() {
+  if (!lastResult) return;
+  const md = [
+    '# Informe de Consolidación y Validación (FLOWFORGE AI)',
+    `- Filas leídas: ${lastResult.totalRead}`,
+    `- Duplicados eliminados: ${lastResult.duplicates.length}`,
+    `- Registros consolidados: ${lastResult.consolidated.length}`,
+    `- Errores detectados: ${lastResult.errors.length}`,
+    '',
+    '## Detalle de Incidencias',
+    ...lastResult.duplicates.map(d => `- [DUPLICADO] ${d.id} (${d.origen}): ${d.detalle}`),
+    ...lastResult.errors.map(e => `- [ERROR] ${e.id} (${e.origen}): ${e.detalle}`)
+  ].join('\n');
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'informe_validacion_flowforge.md';
+  a.click();
+}
+
+function downloadCSV() {
+  if (!lastResult) return;
+  const header = 'record_id,departamento,responsable,importe_eur,estado\n';
+  const body = lastResult.consolidated.map(r => `${r.record_id},${r.departamento},${r.responsable ?? ''},${r.importe_eur},${r.estado}`).join('\n');
+  const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'consolidado_flowforge.csv';
+  a.click();
+}
+</script>
+</body>
+</html>

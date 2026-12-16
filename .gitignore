@@ -19,3 +19,10 @@ node_modules/
 .adk/
 .DS_Store
 *.log
+
+# FLOWFORGE runtime & build artifacts
+src/backend/data/
+src/backend/artifacts/
+src/backend/uploads/
+*.egg-info/
+src/frontend/dist/

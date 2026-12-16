@@ -1,0 +1,23 @@
+# FLOWFORGE AI — Estado del Proyecto
+
+## Fase actual
+- **MVP Completo (Fases 1 a 6 verificadas localmente)** + **Presentación visual interactiva**
+
+## Decisiones arquitectónicas
+- **Integración con `thelook-starter-kit`:** Todo el código reside en `src/` (`src/backend/`, `src/frontend/`, `src/agents/`, `src/skills/`), la documentación en `docs/`, los ejemplos sintéticos en `inputs/flowforge-examples/` y el catálogo/memoria en `knowledge/`, respetando `.agents/rules/` como solo lectura.
+- **GCP & Vertex AI:** Configurado para `telefonica26mad-306` en `europe-west1` (`agent-config.json`).
+- **Transparencia:** Sin simulaciones ocultas; mientras no haya ADC activo en este entorno, `DiscoveryAgent` indica explícitamente `modo_inferencia: determinista_local`.
+
+## Funcionalidades terminadas
+- [x] **Fase 1 (Foundation):** `agent-config.json`, `knowledge/`, `inputs/flowforge-examples/` (3 Excels sintéticos + CSV + reglas), FastAPI + SQLite, React + Vite + Tailwind.
+- [x] **Fase 2 (Skills Engine):** `excel_processor`, `data_validator`, `report_generator`, `workflow_executor`, `skill_discovery` con `SKILL.md` en español, scripts y pruebas.
+- [x] **Fase 3 y 4 (Agentes y Workflows):** 5 agentes (`Discovery`, `Architect`, `Developer`, `Testing`, `Governance`), `FlowForgeOrchestrator` (`/teamwork`, `/run-workflow`), API REST completa, validaciones de seguridad y memoria evolutiva en `knowledge/memory/`.
+- [x] **Fase 5 (Frontend):** 7 pantallas en español (`Dashboard`, `Automation Builder`, `Agent Workspace`, `Workflow Designer` con React Flow, `Testing Lab`, `Execution Center`, `Skills Library`).
+- [x] **Fase 6 (Integración y Documentación):** Pruebas E2E reales (`pytest`) + `docs/*.md` en español + `docs/demo-presentacion.html`.
+
+## Pruebas realizadas
+- **Backend + Skills (`pytest`):** 8/8 tests superados (incluyendo flujo completo E2E: análisis -> gobernanza -> bloqueo sin aprobación -> aprobación -> ejecución -> descarga de artefactos).
+- **Frontend (`npm run build`):** `tsc -b && vite build` sin errores.
+
+## Bloqueos / Pendientes para Fase 7 (Despliegue Cloud Run + Vertex AI)
+- Configurar cuenta activa y ADC (`gcloud config set account devstar3061@gcplab.me` y `gcloud auth application-default login`) para habilitar llamadas reales a Vertex AI y despliegue en Cloud Run.
