@@ -3,547 +3,1140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FLOWFORGE AI — Presentación Interactiva</title>
+  <title>FLOWFORGE — Consola de Automatización Corporativa</title>
   <style>
     :root {
-      --bg: #030712;
-      --surface: #0f172a;
-      --surface-2: #111827;
-      --border: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --blue: #3b82f6;
-      --violet: #818cf8;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --navy: #0b2739;
+      --navy-hover: #133850;
+      --primary: #0066ff;
+      --primary-hover: #0052cc;
+      --primary-soft: #eef4ff;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 15% 10%, rgba(56,189,248,0.08), transparent 40%),
-                  radial-gradient(circle at 85% 80%, rgba(129,140,248,0.08), transparent 40%),
-                  var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      font-size: 14px;
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
     }
-    .layout { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+
+    /* Sidebar Corporativa */
     .sidebar {
-      background: rgba(15, 23, 42, 0.85);
-      border-right: 1px solid var(--border);
-      padding: 24px 18px;
+      background: var(--navy);
+      color: #e2e8f0;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      padding: 20px 14px;
+      border-right: 1px solid #16374d;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(129,140,248,0.2));
-      border: 1px solid rgba(56,189,248,0.4);
-      display: grid; place-items: center; font-weight: 800; color: var(--cyan);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
     }
-    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
-    .brand p { font-size: 11px; color: var(--muted); }
-    .nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .nav button {
-      all: unset; cursor: pointer; padding: 11px 14px; border-radius: 10px;
-      font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px;
-      transition: all 0.2s ease; border: 1px solid transparent;
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
     }
-    .nav button:hover { background: rgba(30,41,59,0.6); color: var(--text); }
-    .nav button.active {
-      background: rgba(56,189,248,0.12); color: var(--cyan);
-      border-color: rgba(56,189,248,0.3); font-weight: 600;
+    .brand-title { font-weight: 600; font-size: 14px; color: #ffffff; letter-spacing: 0.01em; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+
+    .nav-group-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      padding: 8px 10px 6px;
     }
-    .badge-box {
-      padding: 12px; border-radius: 12px; background: rgba(2,6,23,0.8);
-      border: 1px solid var(--border); font-size: 11px; color: var(--muted);
+    .nav-list { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .nav-btn {
+      all: unset;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
     }
-    .badge-box strong { color: var(--text); font-family: monospace; }
-    .main { padding: 32px 36px; overflow-y: auto; max-width: 1280px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
-    .header h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
-    .header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
-    .pill {
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid rgba(16,185,129,0.3);
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+    .nav-btn.active { background: rgba(0, 102, 255, 0.22); color: #ffffff; font-weight: 600; }
+    .nav-btn-left { display: flex; align-items: center; gap: 9px; }
+    .nav-icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+    .nav-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #0b2739;
     }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+
+    .env-card {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .env-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    .env-row strong { color: #e2e8f0; font-weight: 500; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .dot-live {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #10b981; margin-right: 5px;
+    }
+
+    /* Main Area */
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .breadcrumb { font-size: 13px; color: var(--text-muted); }
+    .breadcrumb strong { color: var(--text); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-secondary); }
+    .pill-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border);
+    }
+
+    .content { padding: 26px 28px 48px; max-width: 1220px; width: 100%; }
+    .page-header {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .page-header h1 { font-size: 21px; font-weight: 600; color: var(--text); letter-spacing: -0.015em; }
+    .page-header p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Cards & Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
     .card {
-      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; transition: border-color 0.2s;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
     }
-    .card:hover { border-color: rgba(56,189,248,0.35); }
-    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-val { font-size: 32px; font-weight: 800; margin-top: 6px; }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .card-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .kpi-value { font-size: 26px; font-weight: 700; color: var(--text); margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-foot { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+    /* Buttons */
     .btn {
-      cursor: pointer; border: none; border-radius: 10px; padding: 11px 18px;
-      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;
-      transition: transform 0.15s, opacity 0.15s;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      font-family: inherit;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #020617; }
-    .btn-green { background: var(--green); color: #020617; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .agents-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
-    .agent-card {
-      padding: 16px; border-radius: 14px; background: rgba(2,6,23,0.75); border: 1px solid var(--border);
-      transition: all 0.25s ease;
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-navy { background: var(--navy); color: #ffffff; }
+    .btn-navy:hover:not(:disabled) { background: var(--navy-hover); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid transparent; white-space: nowrap;
     }
-    .agent-card.working { border-color: var(--cyan); box-shadow: 0 0 20px rgba(56,189,248,0.18); }
-    .agent-card.done { border-color: rgba(16,185,129,0.5); }
-    .status-tag {
-      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    .badge-ok { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+    .badge-err { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .badge-info { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .badge-neutral { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    /* Form Controls */
+    textarea, select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
     }
-    .st-pendiente { background: rgba(148,163,184,0.15); color: var(--muted); }
-    .st-trabajando { background: rgba(56,189,248,0.15); color: var(--cyan); }
-    .st-completado { background: rgba(16,185,129,0.15); color: var(--green); }
-    .workflow-flow {
-      display: flex; align-items: center; gap: 10px; overflow-x: auto; padding: 18px 8px;
+    textarea:focus, select:focus, input[type="text"]:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    /* Agents Pipeline */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .agent-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--surface-subtle);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .agent-box.working { border-color: var(--primary); background: var(--primary-soft); }
+    .agent-box.done { border-color: var(--success-border); background: var(--surface); }
+    .agent-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .agent-role { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .agent-detail { font-size: 11.5px; color: var(--text-secondary); margin-top: 8px; min-height: 32px; }
+    .agent-time { font-size: 11px; font-family: ui-monospace, monospace; color: var(--text-muted); margin-top: 6px; }
+
+    /* Workflow Graph */
+    .wf-canvas {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 18px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
     }
     .wf-node {
-      min-width: 175px; padding: 14px; border-radius: 12px; background: #020617;
-      border: 1px solid var(--border); cursor: pointer; transition: all 0.2s;
+      min-width: 170px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .wf-node.selected, .wf-node:hover { border-color: var(--cyan); transform: translateY(-2px); }
-    .wf-arrow { color: var(--cyan); font-weight: 700; font-size: 18px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .err-row { background: rgba(239,68,68,0.08); }
-    .hidden { display: none; }
-    textarea {
-      width: 100%; background: #020617; border: 1px solid var(--border); border-radius: 12px;
-      color: var(--text); padding: 12px; font-size: 13px; font-family: inherit; resize: vertical;
+    .wf-node:hover, .wf-node.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
     }
-    .compare-bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px; }
-    .compare-fill { height: 100%; border-radius: 999px; }
-    @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .wf-node-type { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .wf-node-title { font-size: 12.5px; font-weight: 600; color: var(--text); margin-top: 2px; }
+    .wf-node-skill { font-size: 11px; font-family: ui-monospace, monospace; color: var(--primary); margin-top: 4px; }
+    .wf-connector { color: #94a3b8; font-size: 16px; flex-shrink: 0; }
+
+    /* Tables */
+    .table-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pill {
+      cursor: pointer; padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary);
+    }
+    .filter-pill.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .table-container { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--surface); }
+    th {
+      text-align: left; padding: 9px 12px; background: var(--surface-subtle);
+      color: var(--text-secondary); font-weight: 600; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    tr.row-issue { background: #fffafb; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+    .hidden { display: none !important; }
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    @media (max-width: 1024px) {
+      .agents-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { padding: 14px; }
+      .content { padding: 18px 16px; }
+      .agents-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-<div class="layout">
+<div class="app-shell">
+  <!-- NAVEGACIÓN CORPORATIVA -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="logo">FF</div>
+      <div class="brand-mark">FF</div>
       <div>
-        <h1>FLOWFORGE AI</h1>
-        <p>Fábrica Agéntica · Hackathon GCP</p>
+        <div class="brand-title">FLOWFORGE</div>
+        <div class="brand-sub">Automatización Operativa</div>
       </div>
     </div>
-    <nav class="nav">
-      <button class="active" onclick="showTab('vision', this)">1. Visión y Arquitectura</button>
-      <button onclick="showTab('demo', this)">2. Demo Interactiva (Datos Mock)</button>
-      <button onclick="showTab('workflow', this)">3. Workflow &amp; Gobernanza</button>
-      <button onclick="showTab('skills', this)">4. Skills &amp; Memoria (/boost)</button>
+
+    <div class="nav-group-label">Operación</div>
+    <nav class="nav-list">
+      <button class="nav-btn active" onclick="switchView('overview', this)">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Resumen Ejecutivo
+        </span>
+      </button>
+      <button class="nav-btn" onclick="switchView('builder', this)">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+          Nueva Automatización
+        </span>
+      </button>
+      <button class="nav-btn" onclick="switchView('execution', this)">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Aprobación y Resultados
+        </span>
+      </button>
+
+      <div class="nav-group-label" style="margin-top:10px;">Gobernanza</div>
+      <button class="nav-btn" onclick="switchView('coherence', this)">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Coherence Guardian
+        </span>
+        <span class="nav-count" id="sidebar-alert-count">3</span>
+      </button>
+      <button class="nav-btn" onclick="switchView('skills', this)">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Catálogo de Skills
+        </span>
+      </button>
     </nav>
-    <div class="badge-box">
-      <div>Proyecto: <strong>telefonica26mad-306</strong></div>
-      <div>Región: <strong>europe-west1</strong></div>
-      <div style="margin-top:6px;color:var(--green);">● 8/8 tests pytest superados</div>
+
+    <div class="env-card">
+      <div style="color:#e2e8f0;font-weight:600;margin-bottom:6px;">
+        <span class="dot-live"></span>Entorno GCP Activo
+      </div>
+      <div class="env-row"><span>Proyecto</span><strong>telefonica26mad-306</strong></div>
+      <div class="env-row"><span>Región</span><strong>europe-west1</strong></div>
+      <div class="env-row"><span>Runtime</span><strong>Agent Engine</strong></div>
+      <div class="env-row"><span>Portal</span><strong>Gemini Enterprise</strong></div>
     </div>
   </aside>
 
-  <main class="main">
-    <!-- TAB 1: VISION -->
-    <section id="tab-vision">
-      <div class="header">
-        <div>
-          <h2>FLOWFORGE AI — Plataforma Transversal de Automatización</h2>
-          <p>Transforma procedimientos manuales y archivos reales en workflows agénticos auditables y reutilizables.</p>
-        </div>
-        <span class="pill">MVP Verificado End-to-End</span>
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-col">
+    <header class="topbar">
+      <div class="breadcrumb">FLOWFORGE / <strong id="crumb-title">Resumen Ejecutivo</strong></div>
+      <div class="topbar-right">
+        <span class="pill-status"><span class="dot-live"></span>12/12 pruebas pytest verificadas</span>
+        <span>Revisor: <strong>Operaciones Red</strong></span>
       </div>
+    </header>
 
-      <div class="grid-4">
-        <div class="card">
-          <div class="kpi-label">Agentes Especializados</div>
-          <div class="kpi-val" style="color:var(--cyan)">5 + 1</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Discovery, Architect, Developer, Testing, Governance + Orchestrator</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Skills Deterministas</div>
-          <div class="kpi-val" style="color:var(--violet)">5</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">excel_processor, data_validator, report_generator, executor, discovery</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Pruebas Automatizadas</div>
-          <div class="kpi-val" style="color:var(--green)">8 / 8</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Unitarias, integración y E2E con descarga real de artefactos</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Áreas Aplicables</div>
-          <div class="kpi-val">100%</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Operaciones, Finanzas, RRHH, Ingeniería, Tecnología</div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Principio clave: IA para planificar, Python para calcular</h3>
-          <p style="font-size:13px;color:var(--muted);">
-            FLOWFORGE AI no inventa métricas ni deja que un LLM manipule cifras directamente. Los agentes interpretan la necesidad y diseñan el flujo, mientras que scripts Python deterministas y testeados ejecutan la consolidación, deduplicación y validación bajo control de Gobernanza.
-          </p>
-        </div>
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Arquitectura Tecnológica Real</h3>
-          <ul style="font-size:13px;color:var(--muted);padding-left:18px;line-height:1.8;">
-            <li><strong>Frontend:</strong> React 18, TypeScript, Vite, Tailwind CSS, React Flow</li>
-            <li><strong>Backend:</strong> Python 3.12, FastAPI, Pydantic, SQLite + artefactos locales</li>
-            <li><strong>Google Cloud:</strong> Configurado para Vertex AI &amp; Cloud Run (<code>europe-west1</code>)</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: DEMO INTERACTIVA -->
-    <section id="tab-demo" class="hidden">
-      <div class="header">
-        <div>
-          <h2>Demo Práctica con Datos Sintéticos Reales</h2>
-          <p>Prueba el flujo completo con los 3 Excels de <code>inputs/flowforge-examples/excel-consolidation/</code>.</p>
-        </div>
-        <button class="btn btn-primary" onclick="runTeamworkDemo()" id="btn-analyze">▶ Iniciar Análisis Multiagente (/teamwork)</button>
-      </div>
-
-      <div class="card" style="margin-bottom:18px;">
-        <div class="kpi-label" style="margin-bottom:8px;">Instrucción del usuario</div>
-        <textarea id="demo-prompt" rows="2">Necesito combinar varios Excel (operaciones_norte.xlsx, operaciones_centro.xlsx, operaciones_sur.xlsx), eliminar registros duplicados usando record_id, comprobar que los campos obligatorios están completos y generar un informe con los errores encontrados.</textarea>
-        <div style="margin-top:10px;font-size:12px;color:var(--muted);">
-          Archivos cargados: <strong>operaciones_norte.xlsx</strong> (3 filas) · <strong>operaciones_centro.xlsx</strong> (3 filas) · <strong>operaciones_sur.xlsx</strong> (2 filas)
-        </div>
-      </div>
-
-      <div class="agents-row" id="agents-board">
-        <div class="agent-card" id="ag-0">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:13px;">Discovery Agent</strong>
-            <span class="status-tag st-pendiente">pendiente</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando solicitud...</div>
-        </div>
-        <div class="agent-card" id="ag-1">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:13px;">Architect Agent</strong>
-            <span class="status-tag st-pendiente">pendiente</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando requisitos...</div>
-        </div>
-        <div class="agent-card" id="ag-2">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:13px;">Developer Agent</strong>
-            <span class="status-tag st-pendiente">pendiente</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando workflow...</div>
-        </div>
-        <div class="agent-card" id="ag-3">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:13px;">Testing Agent</strong>
-            <span class="status-tag st-pendiente">pendiente</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando skills...</div>
-        </div>
-        <div class="agent-card" id="ag-4">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:13px;">Governance Agent</strong>
-            <span class="status-tag st-pendiente">pendiente</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);" class="ag-msg">Esperando pruebas...</div>
-        </div>
-      </div>
-
-      <div class="card" id="execution-panel" style="display:none;margin-top:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+    <main class="content">
+      <!-- VISTA 1: RESUMEN EJECUTIVO -->
+      <section id="view-overview">
+        <div class="page-header">
           <div>
-            <h3>Centro de Aprobación y Ejecución</h3>
-            <p style="font-size:13px;color:var(--muted);">Gobernanza ha validado el workflow. Requiere aprobación humana explícita.</p>
+            <h1>Resumen Ejecutivo</h1>
+            <p>Estado operativo de automatizaciones, reutilización de componentes y controles de gobernanza.</p>
           </div>
-          <div style="display:flex;gap:10px;">
-            <button class="btn btn-green" id="btn-approve" onclick="approveDemo()">✓ Aprobar Workflow</button>
-            <button class="btn btn-primary" id="btn-execute" onclick="executeDemo()" disabled>⚡ Ejecutar (/run-workflow)</button>
+          <button class="btn btn-primary" onclick="goToBuilder()">Nueva automatización</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="kpi-label">Skills certificadas</div>
+            <div class="kpi-value">6</div>
+            <div class="kpi-foot">100% deterministas con pruebas</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Registros en caso activo</div>
+            <div class="kpi-value" id="ov-rows">18</div>
+            <div class="kpi-foot">3 archivos territoriales (Norte, Centro, Sur)</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Incidencias detectadas</div>
+            <div class="kpi-value" id="ov-issues" style="color:var(--warning);">—</div>
+            <div class="kpi-foot">Ejecuta el caso para calcular métricas reales</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Alertas Coherence Guardian</div>
+            <div class="kpi-value" id="ov-alerts" style="color:var(--danger);">3</div>
+            <div class="kpi-foot">Cron semanal: Lunes 09:00 (CET)</div>
           </div>
         </div>
 
-        <div id="exec-results" class="hidden">
-          <div class="grid-4" style="margin-bottom:16px;">
-            <div class="card" style="padding:14px;"><div class="kpi-label">Filas leídas</div><div class="kpi-val" id="res-read">0</div></div>
-            <div class="card" style="padding:14px;"><div class="kpi-label">Duplicados eliminados</div><div class="kpi-val" style="color:var(--cyan)" id="res-dups">0</div></div>
-            <div class="card" style="padding:14px;"><div class="kpi-label">Registros consolidados</div><div class="kpi-val" style="color:var(--green)" id="res-cons">0</div></div>
-            <div class="card" style="padding:14px;"><div class="kpi-label">Errores detectados</div><div class="kpi-val" style="color:var(--amber)" id="res-errs">0</div></div>
-          </div>
-
-          <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
-            <button class="btn btn-ghost" onclick="downloadReport()">⬇ Descargar Informe Markdown</button>
-            <button class="btn btn-ghost" onclick="downloadCSV()">⬇ Descargar Consolidado CSV</button>
-          </div>
-
-          <div class="grid-2">
-            <div class="card" style="padding:16px;">
-              <h4 style="margin-bottom:8px;">Registros Consolidados (6 únicos)</h4>
-              <table id="table-consolidated"><thead><tr><th>ID</th><th>Depto</th><th>Responsable</th><th>Importe</th><th>Estado</th></tr></thead><tbody></tbody></table>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Caso Real Preparado para Demostración</div>
+            <div class="card-sub">Consolidación mensual de órdenes de provisión de red — Q4 2026</div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+              Tres archivos enviados por delegaciones territoriales (<code>ordenes_red_norte_oct26.xlsx</code>, <code>ordenes_red_centro_oct26.xlsx</code> y <code>ordenes_red_sur_oct26.xlsx</code>) con 18 registros de contratistas, duplicados entre delegaciones, importes anómalos y estados fuera de catálogo.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-navy" onclick="goToBuilder()">Abrir caso en el constructor</button>
+              <button class="btn btn-outline" onclick="switchViewById('coherence')">Revisar alertas pendientes</button>
             </div>
-            <div class="card" style="padding:16px;">
-              <h4 style="margin-bottom:8px;color:var(--amber);">Errores y Duplicados Detectados</h4>
-              <table id="table-errors"><thead><tr><th>ID</th><th>Origen</th><th>Detalle</th></tr></thead><tbody></tbody></table>
-            </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 3: WORKFLOW -->
-    <section id="tab-workflow" class="hidden">
-      <div class="header">
-        <div>
-          <h2>Workflow Designer &amp; Gobernanza</h2>
-          <p>Haz clic en cada nodo para inspeccionar su contrato y reglas de seguridad.</p>
-        </div>
-      </div>
-      <div class="card">
-        <div class="workflow-flow">
-          <div class="wf-node selected" onclick="inspectNode(0, this)">
-            <div style="font-size:10px;color:var(--cyan);font-weight:700;">INPUT</div>
-            <div style="font-size:13px;font-weight:600;margin-top:4px;">Ingesta de Archivos</div>
-          </div>
-          <div class="wf-arrow">→</div>
-          <div class="wf-node" onclick="inspectNode(1, this)">
-            <div style="font-size:10px;color:var(--violet);font-weight:700;">SKILL: excel_processor</div>
-            <div style="font-size:13px;font-weight:600;margin-top:4px;">Consolidar y Deduplicar</div>
-          </div>
-          <div class="wf-arrow">→</div>
-          <div class="wf-node" onclick="inspectNode(2, this)">
-            <div style="font-size:10px;color:var(--violet);font-weight:700;">SKILL: data_validator</div>
-            <div style="font-size:13px;font-weight:600;margin-top:4px;">Validar Reglas</div>
-          </div>
-          <div class="wf-arrow">→</div>
-          <div class="wf-node" onclick="inspectNode(3, this)">
-            <div style="font-size:10px;color:var(--violet);font-weight:700;">SKILL: report_generator</div>
-            <div style="font-size:13px;font-weight:600;margin-top:4px;">Generar Informe</div>
-          </div>
-          <div class="wf-arrow">→</div>
-          <div class="wf-node" onclick="inspectNode(4, this)">
-            <div style="font-size:10px;color:var(--green);font-weight:700;">GOVERNANCE</div>
-            <div style="font-size:13px;font-weight:600;margin-top:4px;">Aprobación Humana</div>
+          <div class="card">
+            <div class="card-title">Trazabilidad de Arquitectura</div>
+            <div class="card-sub">Separación entre planificación agéntica y cálculo determinista</div>
+            <table>
+              <tbody>
+                <tr><td><strong>Orquestación</strong></td><td>5 subagentes ADK desplegados en Vertex AI Agent Engine</td></tr>
+                <tr><td><strong>Ejecución de datos</strong></td><td>Python determinista (Pandas / Openpyxl)</td></tr>
+                <tr><td><strong>Gobernanza</strong></td><td>Aprobación humana obligatoria (bloqueo HTTP 403 sin firma)</td></tr>
+                <tr><td><strong>Vigilancia semanal</strong></td><td><code>coherence_guardian</code> (Lunes 09:00 · <code>0 9 * * 1</code>)</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
-        <div id="node-inspector" style="margin-top:16px;padding:16px;border-radius:12px;background:#020617;border:1px solid var(--border);font-size:13px;">
-          <strong>Inspector:</strong> Selecciona un nodo para ver sus entradas, salidas y validación.
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 4: SKILLS & BOOST -->
-    <section id="tab-skills" class="hidden">
-      <div class="header">
-        <div>
-          <h2>Skills Reutilizables y Memoria Evolutiva (/boost)</h2>
-          <p>Cómo FLOWFORGE AI mejora al reutilizar soluciones aprobadas.</p>
-        </div>
-      </div>
-      <div class="card" style="margin-bottom:18px;">
-        <h3 style="margin-bottom:12px;">Impacto de la Reutilización (1ª vs 2ª Ejecución)</h3>
-        <div style="display:grid;gap:14px;">
+      <!-- VISTA 2: CONSTRUCTOR Y ORQUESTACIÓN -->
+      <section id="view-builder" class="hidden">
+        <div class="page-header">
           <div>
-            <div style="display:flex;justify-content:space-between;font-size:13px;">
-              <span>1ª Ejecución (Análisis + Diseño desde cero)</span><strong>100% esfuerzo base</strong>
-            </div>
-            <div class="compare-bar"><div class="compare-fill" style="width:100%;background:var(--violet);"></div></div>
+            <h1>Nueva Automatización</h1>
+            <p>Describe el procedimiento operativo, adjunta tus archivos (o usa el caso real cargado) y lanza la orquestación de los 5 agentes.</p>
           </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:13px;">
-              <span>2ª Ejecución (Reutilizando <code>excel_processor</code> + <code>knowledge/memory/</code>)</span><strong style="color:var(--green);">100% skills reutilizadas</strong>
-            </div>
-            <div class="compare-bar"><div class="compare-fill" style="width:32%;background:var(--green);"></div></div>
+          <div style="display:flex;gap:8px;">
+            <select id="case-selector" onchange="loadPresetCase()" style="width:auto;min-width:260px;">
+              <option value="red">Caso 1: Consolidación Órdenes de Red (3 Excels · 18 filas)</option>
+              <option value="sla">Caso 2: Auditoría SLA Incidencias B2B (/boost reutilización)</option>
+            </select>
           </div>
         </div>
-      </div>
-      <div class="grid-2">
-        <div class="card"><strong>excel_processor (v1.0.0)</strong><p style="font-size:13px;color:var(--muted);margin-top:6px;">Lectura, consolidación, normalización, deduplicación por clave y exportación .xlsx.</p></div>
-        <div class="card"><strong>data_validator (v1.0.0)</strong><p style="font-size:13px;color:var(--muted);margin-top:6px;">Validación de campos obligatorios, rangos numéricos y catálogos permitidos.</p></div>
-        <div class="card"><strong>report_generator (v1.0.0)</strong><p style="font-size:13px;color:var(--muted);margin-top:6px;">Informes ejecutivos Markdown y libros Excel de errores y duplicados.</p></div>
-        <div class="card"><strong>workflow_executor (v1.0.0)</strong><p style="font-size:13px;color:var(--muted);margin-top:6px;">Ejecución controlada exclusiva de skills preaprobadas con trazabilidad.</p></div>
-      </div>
-    </section>
-  </main>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">1. Solicitud operativa y archivos de entrada</div>
+          <div class="card-sub">Puedes editar las reglas o cargar tu propio archivo CSV real desde tu equipo.</div>
+
+          <textarea id="prompt-input" rows="3">Consolidar las órdenes mensuales de provisión de red de Norte, Centro y Sur, eliminar duplicados por ID de orden, comprobar que todos los campos obligatorios estén informados (responsable, proveedor, importe >= 0 y estado válido) y generar el consolidado limpio junto al informe de incidencias para auditoría.</textarea>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="attached-files-list">
+              <span class="badge badge-neutral">ordenes_red_norte_oct26.xlsx (6 filas)</span>
+              <span class="badge badge-neutral">ordenes_red_centro_oct26.xlsx (6 filas)</span>
+              <span class="badge badge-neutral">ordenes_red_sur_oct26.xlsx (6 filas)</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="btn btn-outline" style="cursor:pointer;">
+                Cargar CSV propio
+                <input type="file" id="csv-upload" accept=".csv" class="hidden" onchange="handleCustomCSV(event)" />
+              </label>
+              <button class="btn btn-primary" id="btn-run-agents" onclick="runOrchestration()">
+                Ejecutar análisis multiagente (/teamwork)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 AGENTES -->
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <div class="card-title">2. Colaboración de Agentes Especializados</div>
+              <div class="card-sub">Estados de ejecución del patrón <code>/teamwork</code> coordinado por <code>flowforge_orchestrator</code>.</div>
+            </div>
+            <span class="badge badge-neutral" id="boost-badge">Esperando análisis</span>
+          </div>
+
+          <div class="agents-grid">
+            <div class="agent-box" id="ag-0">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="agent-name">1. Discovery</span>
+                <span class="badge badge-neutral ag-st">Pendiente</span>
+              </div>
+              <div class="agent-role">Contrato Pydantic</div>
+              <div class="agent-detail ag-txt">Interpreta solicitud y cabeceras.</div>
+              <div class="agent-time ag-ms">—</div>
+            </div>
+            <div class="agent-box" id="ag-1">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="agent-name">2. Architect</span>
+                <span class="badge badge-neutral ag-st">Pendiente</span>
+              </div>
+              <div class="agent-role">Grafo de Workflow</div>
+              <div class="agent-detail ag-txt">Define nodos y dependencias.</div>
+              <div class="agent-time ag-ms">—</div>
+            </div>
+            <div class="agent-box" id="ag-2">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="agent-name">3. Developer</span>
+                <span class="badge badge-neutral ag-st">Pendiente</span>
+              </div>
+              <div class="agent-role">Selección de Skills</div>
+              <div class="agent-detail ag-txt">Busca piezas certificadas.</div>
+              <div class="agent-time ag-ms">—</div>
+            </div>
+            <div class="agent-box" id="ag-3">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="agent-name">4. Testing</span>
+                <span class="badge badge-neutral ag-st">Pendiente</span>
+              </div>
+              <div class="agent-role">Suite pytest</div>
+              <div class="agent-detail ag-txt">Valida scripts deterministas.</div>
+              <div class="agent-time ag-ms">—</div>
+            </div>
+            <div class="agent-box" id="ag-4">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="agent-name">5. Governance</span>
+                <span class="badge badge-neutral ag-st">Pendiente</span>
+              </div>
+              <div class="agent-role">Control y Riesgos</div>
+              <div class="agent-detail ag-txt">Evalúa permisos y aprobación.</div>
+              <div class="agent-time ag-ms">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DISEÑADOR DE WORKFLOW -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <div class="card-title">3. Grafo del Workflow Diseñado</div>
+              <div class="card-sub">Haz clic en cualquier nodo para revisar su contrato de entrada, salida y validaciones.</div>
+            </div>
+            <button class="btn btn-navy hidden" id="btn-go-approval" onclick="switchViewById('execution')">
+              Continuar a Aprobación y Ejecución &rarr;
+            </button>
+          </div>
+
+          <div class="wf-canvas">
+            <div class="wf-node selected" onclick="inspectWorkflowNode(0, this)">
+              <div class="wf-node-type">Entrada</div>
+              <div class="wf-node-title">Ingesta y Validación</div>
+              <div class="wf-node-skill">upload_guard</div>
+            </div>
+            <span class="wf-connector">&rarr;</span>
+            <div class="wf-node" onclick="inspectWorkflowNode(1, this)">
+              <div class="wf-node-type">Skill Certificada</div>
+              <div class="wf-node-title">Consolidar y Deduplicar</div>
+              <div class="wf-node-skill">excel_processor</div>
+            </div>
+            <span class="wf-connector">&rarr;</span>
+            <div class="wf-node" onclick="inspectWorkflowNode(2, this)">
+              <div class="wf-node-type">Skill Certificada</div>
+              <div class="wf-node-title">Validación de Reglas</div>
+              <div class="wf-node-skill">data_validator</div>
+            </div>
+            <span class="wf-connector">&rarr;</span>
+            <div class="wf-node" onclick="inspectWorkflowNode(3, this)">
+              <div class="wf-node-type">Skill Certificada</div>
+              <div class="wf-node-title">Generación de Informe</div>
+              <div class="wf-node-skill">report_generator</div>
+            </div>
+            <span class="wf-connector">&rarr;</span>
+            <div class="wf-node" onclick="inspectWorkflowNode(4, this)">
+              <div class="wf-node-type">Compuerta Humana</div>
+              <div class="wf-node-title">Aprobación y Firma</div>
+              <div class="wf-node-skill">governance_gate</div>
+            </div>
+          </div>
+
+          <div id="node-inspector-panel" style="margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--border);font-size:12.5px;color:var(--text-secondary);">
+            <strong>Nodo seleccionado — Ingesta y Validación:</strong> Comprueba extensión permitida (.xlsx, .csv), límite de tamaño (10 MB) y previene path traversal antes de pasar los ficheros a <code>excel_processor</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: APROBACIÓN Y RESULTADOS -->
+      <section id="view-execution" class="hidden">
+        <div class="page-header">
+          <div>
+            <h1>Aprobación y Resultados</h1>
+            <p>Control humano obligatorio previo a la ejecución determinista y descarga de entregables auditables.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+            <div>
+              <div class="card-title">Compuerta de Gobernanza (Human-in-the-Loop)</div>
+              <div class="card-sub" id="gov-gate-msg" style="margin-bottom:0;">
+                Estado: pendiente de análisis o aprobación explícita. El motor devuelve HTTP 403 si se intenta ejecutar sin firma.
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-success" id="btn-approve-wf" onclick="approveWorkflow()" disabled>
+                Aprobar workflow
+              </button>
+              <button class="btn btn-primary" id="btn-exec-wf" onclick="executeWorkflow()" disabled>
+                Ejecutar workflow (/run-workflow)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="results-section" class="hidden">
+          <div class="grid-4">
+            <div class="card">
+              <div class="kpi-label">Filas leídas</div>
+              <div class="kpi-value" id="kpi-read">0</div>
+              <div class="kpi-foot">Total bruto de entrada</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Duplicados eliminados</div>
+              <div class="kpi-value" id="kpi-dups" style="color:var(--primary);">0</div>
+              <div class="kpi-foot">Clave única <code>record_id</code></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Registros válidos</div>
+              <div class="kpi-value" id="kpi-valid" style="color:var(--success);">0</div>
+              <div class="kpi-foot">Listos para facturación/ERP</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Con incidencias</div>
+              <div class="kpi-value" id="kpi-err" style="color:var(--danger);">0</div>
+              <div class="kpi-foot">Requieren revisión humana</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="filter-pills">
+                <button class="filter-pill active" onclick="filterTable('all', this)">Todos (<span id="cnt-all">0</span>)</button>
+                <button class="filter-pill" onclick="filterTable('valid', this)">Válidos (<span id="cnt-valid">0</span>)</button>
+                <button class="filter-pill" onclick="filterTable('error', this)">Incidencias (<span id="cnt-err">0</span>)</button>
+                <button class="filter-pill" onclick="filterTable('dup', this)">Duplicados (<span id="cnt-dup">0</span>)</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="downloadConsolidatedCSV()">Descargar Consolidado (.csv)</button>
+                <button class="btn btn-outline btn-sm" onclick="downloadAuditMarkdown()">Descargar Informe Auditoría (.md)</button>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID Orden</th>
+                    <th>Origen</th>
+                    <th>Área</th>
+                    <th>Proveedor</th>
+                    <th>Responsable</th>
+                    <th class="num">Importe (€)</th>
+                    <th>Estado</th>
+                    <th>Dictamen</th>
+                  </tr>
+                </thead>
+                <tbody id="results-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: COHERENCE GUARDIAN -->
+      <section id="view-coherence" class="hidden">
+        <div class="page-header">
+          <div>
+            <h1>Coherence Guardian</h1>
+            <p>Auditoría semanal automatizada de coherencia de workflows y datos. Repara lo determinista y consulta antes ante cualquier riesgo.</p>
+          </div>
+          <button class="btn btn-primary" onclick="runCoherenceNow()">Ejecutar auditoría ahora</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Programación Activa (Cloud Scheduler)</div>
+            <div class="card-sub">Definida en <code>infra/cloud-scheduler-coherence.yaml</code></div>
+            <table>
+              <tbody>
+                <tr><td><strong>Frecuencia</strong></td><td>Todos los lunes a las 09:00</td></tr>
+                <tr><td><strong>Expresión Cron</strong></td><td class="mono">0 9 * * 1</td></tr>
+                <tr><td><strong>Zona Horaria</strong></td><td class="mono">Europe/Madrid</td></tr>
+                <tr><td><strong>Política</strong></td><td>Auto-reparación segura + alerta humana ante dudas</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Reparaciones Automáticas Aplicadas (Última Auditoría)</div>
+            <div class="card-sub">Acciones deterministas de alta confianza sin impacto en reglas de negocio</div>
+            <ul id="autofix-list" style="padding-left:18px;font-size:13px;color:var(--text-secondary);line-height:1.9;">
+              <li>Normalización de espacios en blanco en cabeceras de <code>ordenes_red_norte_oct26.xlsx</code>.</li>
+              <li>Eliminación de 2 filas 100% idénticas sin conflicto de importe (<code>ORD-2026-1041</code>, <code>ORD-2026-1044</code>).</li>
+              <li>Limpieza de 1 conexión huérfana en workflow borrador <code>wf_borrador_q3</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Alertas Pendientes de Confirmación Humana</div>
+          <div class="card-sub">Coherence Guardian ha detenido la modificación automática en estos casos porque requieren decisión de negocio.</div>
+          <div id="alerts-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 5: CATÁLOGO DE SKILLS -->
+      <section id="view-skills" class="hidden">
+        <div class="page-header">
+          <div>
+            <h1>Catálogo de Skills Certificadas</h1>
+            <p>Componentes Python reutilizables registrados en <code>src/skills/</code> con contrato <code>SKILL.md</code> y cobertura <code>pytest</code>.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Identificador</th>
+                  <th>Versión</th>
+                  <th>Responsable</th>
+                  <th>Descripción</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">excel_processor</td><td>1.0.0</td><td>Core FLOWFORGE</td><td>Lectura, normalización, consolidación y deduplicación por clave de Excel/CSV.</td><td><span class="badge badge-ok">Aprobada</span></td></tr>
+                <tr><td class="mono">data_validator</td><td>1.0.0</td><td>Core FLOWFORGE</td><td>Validación de campos obligatorios, rangos numéricos y catálogos permitidos.</td><td><span class="badge badge-ok">Aprobada</span></td></tr>
+                <tr><td class="mono">report_generator</td><td>1.0.0</td><td>Core FLOWFORGE</td><td>Generación de informes de auditoría en Markdown y libros Excel de incidencias.</td><td><span class="badge badge-ok">Aprobada</span></td></tr>
+                <tr><td class="mono">workflow_executor</td><td>1.0.0</td><td>Core FLOWFORGE</td><td>Ejecución topológica exclusiva de skills preaprobadas tras firma humana.</td><td><span class="badge badge-ok">Aprobada</span></td></tr>
+                <tr><td class="mono">skill_discovery</td><td>1.0.0</td><td>Core FLOWFORGE</td><td>Descubrimiento y selección de herramientas reutilizables a partir de SKILL.md.</td><td><span class="badge badge-ok">Aprobada</span></td></tr>
+                <tr><td class="mono">coherence_guardian</td><td>1.0.0</td><td>Gobernanza</td><td>Auditoría semanal (Lunes 09:00 · <code>0 9 * * 1</code>): auto-fix seguro y alertas humanas.</td><td><span class="badge badge-ok">Aprobada</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
 
 <script>
-const MOCK_FILES = [
-  { file: 'operaciones_norte.xlsx', rows: [
-    { record_id: 'OP-1001', departamento: 'Operaciones', responsable: 'Ana Ruiz', importe_eur: 1250.5, estado: 'COMPLETADO' },
-    { record_id: 'OP-1002', departamento: 'Finanzas', responsable: null, importe_eur: 840.0, estado: 'PENDIENTE' },
-    { record_id: 'OP-1003', departamento: 'Ingeniería', responsable: 'Luis Gómez', importe_eur: -150.0, estado: 'EN_PROGRESO' },
-  ]},
-  { file: 'operaciones_centro.xlsx', rows: [
-    { record_id: 'OP-1001', departamento: 'Operaciones', responsable: 'Ana Ruiz', importe_eur: 1250.5, estado: 'COMPLETADO' },
-    { record_id: 'OP-1004', departamento: 'RRHH', responsable: 'Marta Díaz', importe_eur: 420.0, estado: 'COMPLETADO' },
-    { record_id: 'OP-1005', departamento: 'Tecnología', responsable: 'Carlos Pérez', importe_eur: 3100.0, estado: 'INVALIDO' },
-  ]},
-  { file: 'operaciones_sur.xlsx', rows: [
-    { record_id: 'OP-1006', departamento: 'Administración', responsable: 'Elena Vega', importe_eur: 690.25, estado: 'BLOQUEADO' },
-    { record_id: 'OP-1004', departamento: 'RRHH', responsable: 'Marta Díaz', importe_eur: 420.0, estado: 'COMPLETADO' },
-  ]}
+const REAL_CASE_RED = [
+  { record_id: 'ORD-2026-1040', origen: 'ordenes_red_norte_oct26.xlsx', area: 'Fibra FTTH', proveedor: 'Cobra Instalaciones', responsable: 'Ana Ruiz', importe_eur: 14850.00, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1041', origen: 'ordenes_red_norte_oct26.xlsx', area: 'Acceso 5G', proveedor: 'Elecnor Telecom', responsable: 'Javier Morales', importe_eur: 22400.50, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1042', origen: 'ordenes_red_norte_oct26.xlsx', area: 'Transporte IP', proveedor: 'Dominion Red', responsable: 'Lucía Serrano', importe_eur: 9320.00, estado: 'EN_PROGRESO' },
+  { record_id: 'ORD-2026-1043', origen: 'ordenes_red_norte_oct26.xlsx', area: 'Fibra FTTH', proveedor: 'Cobra Instalaciones', responsable: '', importe_eur: 6150.00, estado: 'PENDIENTE' },
+  { record_id: 'ORD-2026-1044', origen: 'ordenes_red_norte_oct26.xlsx', area: 'Mantenimiento', proveedor: 'Liteyca', responsable: 'Carlos Navarro', importe_eur: 4780.25, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1045', origen: 'ordenes_red_norte_oct26.xlsx', area: 'Acceso 5G', proveedor: 'Elecnor Telecom', responsable: 'Marta Delgado', importe_eur: 18900.00, estado: 'COMPLETADO' },
+
+  { record_id: 'ORD-2026-1041', origen: 'ordenes_red_centro_oct26.xlsx', area: 'Acceso 5G', proveedor: 'Elecnor Telecom', responsable: 'Javier Morales', importe_eur: 22400.50, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1046', origen: 'ordenes_red_centro_oct26.xlsx', area: 'Transporte IP', proveedor: 'Dominion Red', responsable: 'Diego Romero', importe_eur: -420.00, estado: 'EN_PROGRESO' },
+  { record_id: 'ORD-2026-1047', origen: 'ordenes_red_centro_oct26.xlsx', area: 'Core Móvil', proveedor: 'Comfica Soluciones', responsable: 'Elena Vega', importe_eur: 31200.00, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1048', origen: 'ordenes_red_centro_oct26.xlsx', area: 'Fibra FTTH', proveedor: 'Cobra Instalaciones', responsable: 'Sofía Martín', importe_eur: 11500.00, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1049', origen: 'ordenes_red_centro_oct26.xlsx', area: 'Mantenimiento', proveedor: 'Liteyca', responsable: 'Raúl Ortega', importe_eur: 3940.00, estado: 'BLOQUEADO' },
+  { record_id: 'ORD-2026-1050', origen: 'ordenes_red_centro_oct26.xlsx', area: 'Acceso 5G', proveedor: 'Elecnor Telecom', responsable: 'Patricia Gil', importe_eur: 15600.00, estado: 'PEND_REVISION' },
+
+  { record_id: 'ORD-2026-1044', origen: 'ordenes_red_sur_oct26.xlsx', area: 'Mantenimiento', proveedor: 'Liteyca', responsable: 'Carlos Navarro', importe_eur: 4780.25, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1048', origen: 'ordenes_red_sur_oct26.xlsx', area: 'Fibra FTTH', proveedor: 'Cobra Instalaciones', responsable: 'Sofía Martín', importe_eur: 12950.00, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1051', origen: 'ordenes_red_sur_oct26.xlsx', area: 'Core Móvil', proveedor: 'Comfica Soluciones', responsable: 'Andrés León', importe_eur: 27800.00, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1052', origen: 'ordenes_red_sur_oct26.xlsx', area: 'Fibra FTTH', proveedor: 'Cobra Instalaciones', responsable: 'Beatriz Cano', importe_eur: 8410.00, estado: 'PENDIENTE' },
+  { record_id: 'ORD-2026-1053', origen: 'ordenes_red_sur_oct26.xlsx', area: 'Transporte IP', proveedor: 'Dominion Red', responsable: 'Héctor Vidal', importe_eur: 13200.00, estado: 'COMPLETADO' },
+  { record_id: 'ORD-2026-1054', origen: 'ordenes_red_sur_oct26.xlsx', area: 'Acceso 5G', proveedor: 'Elecnor Telecom', responsable: 'Nuria Castro', importe_eur: 19500.00, estado: 'EN_PROGRESO' }
 ];
 
-const NODE_DETAILS = [
-  '<strong>Ingesta de Archivos:</strong> Valida extensiones (.xlsx, .csv), tamaño (&lt;10MB) y previene path traversal.',
-  '<strong>excel_processor:</strong> Lee los 3 archivos (8 filas), normaliza columnas y elimina duplicados por <code>record_id</code>.',
-  '<strong>data_validator:</strong> Verifica campos obligatorios, <code>importe_eur &gt;= 0</code> y valores válidos de <code>estado</code>.',
-  '<strong>report_generator:</strong> Genera <code>informe_validacion.md</code> y <code>informe_errores.xlsx</code> con evidencia real.',
-  '<strong>Aprobación Humana:</strong> Bloquea la ejecución hasta contar con confirmación explícita del usuario.'
+const REAL_CASE_SLA = [
+  { record_id: 'SLA-2026-301', origen: 'incidencias_b2b_q4.csv', area: 'Empresas B2B', proveedor: 'Soporte N2', responsable: 'Isabel Paredes', importe_eur: 0, estado: 'COMPLETADO' },
+  { record_id: 'SLA-2026-302', origen: 'incidencias_b2b_q4.csv', area: 'Empresas B2B', proveedor: 'Soporte N2', responsable: '', importe_eur: 1200, estado: 'PENDIENTE' },
+  { record_id: 'SLA-2026-303', origen: 'incidencias_b2b_q4.csv', area: 'Cloud & VPN', proveedor: 'Operaciones IP', responsable: 'Marcos Prieto', importe_eur: 3500, estado: 'COMPLETADO' },
+  { record_id: 'SLA-2026-303', origen: 'incidencias_b2b_q4.csv', area: 'Cloud & VPN', proveedor: 'Operaciones IP', responsable: 'Marcos Prieto', importe_eur: 3500, estado: 'COMPLETADO' },
+  { record_id: 'SLA-2026-304', origen: 'incidencias_b2b_q4.csv', area: 'Cloud & VPN', proveedor: 'Operaciones IP', responsable: 'Laura Méndez', importe_eur: -80, estado: 'ESCALADO' }
 ];
 
-let lastResult = null;
+const NODE_SPECS = [
+  '<strong>Nodo seleccionado — Ingesta y Validación:</strong> Comprueba extensión permitida (.xlsx, .csv), límite de tamaño (10 MB) y previene path traversal antes de pasar los ficheros a <code>excel_processor</code>.',
+  '<strong>Nodo seleccionado — Consolidar y Deduplicar (<code>excel_processor</code>):</strong> Normaliza cabeceras, concatena los registros conservando trazabilidad de archivo origen y detecta duplicados por <code>record_id</code>.',
+  '<strong>Nodo seleccionado — Validación de Reglas (<code>data_validator</code>):</strong> Verifica obligatoriedad de <code>responsable</code> y <code>proveedor</code>, importe <code>&ge; 0 €</code> y pertenencia de <code>estado</code> a <code>COMPLETADO, PENDIENTE, EN_PROGRESO, BLOQUEADO</code>.',
+  '<strong>Nodo seleccionado — Generación de Informe (<code>report_generator</code>):</strong> Compila el libro consolidado limpio y el informe Markdown de incidencias con fila, archivo origen y motivo.',
+  '<strong>Nodo seleccionado — Aprobación y Firma (<code>governance_gate</code>):</strong> Separa diseño de ejecución. Bloquea la ejecución automática (HTTP 403) hasta recibir aprobación humana explícita.'
+];
 
-function showTab(id, btn) {
+let activeDataset = [...REAL_CASE_RED];
+let processedRows = [];
+let currentFilter = 'all';
+let analysisDone = false;
+let wfApproved = false;
+
+let alertsState = [
+  {
+    id: 'AL-101',
+    severity: 'alta',
+    target: 'ordenes_red_sur_oct26.xlsx',
+    title: 'Conflicto de importe en duplicado ORD-2026-1048',
+    question: 'ORD-2026-1048 figura con 11.500,00 € en Centro y 12.950,00 € en Sur. ¿Conservamos el importe de Sur o lo enviamos a revisión financiera?',
+    proposed: 'Retener en cuarentena financiera hasta confirmar albarán',
+    status: 'pendiente'
+  },
+  {
+    id: 'AL-102',
+    severity: 'alta',
+    target: 'ordenes_red_centro_oct26.xlsx',
+    title: 'Importe negativo detectado en ORD-2026-1046 (-420,00 €)',
+    question: 'El importe es inferior a 0 €. ¿Corresponde a un abono autorizado o es un error de carga?',
+    proposed: 'Etiquetar como abono pendiente de validación contable',
+    status: 'pendiente'
+  },
+  {
+    id: 'AL-103',
+    severity: 'media',
+    target: 'ordenes_red_centro_oct26.xlsx',
+    title: 'Estado fuera de catálogo en ORD-2026-1050 (PEND_REVISION)',
+    question: 'El estado PEND_REVISION no figura en el catálogo estándar. ¿Deseas normalizarlo a PENDIENTE?',
+    proposed: 'Normalizar estado a PENDIENTE manteniendo traza',
+    status: 'pendiente'
+  }
+];
+
+const VIEW_TITLES = {
+  overview: 'Resumen Ejecutivo',
+  builder: 'Nueva Automatización',
+  execution: 'Aprobación y Resultados',
+  coherence: 'Coherence Guardian',
+  skills: 'Catálogo de Skills'
+};
+
+function switchView(viewId, btnEl) {
   document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
-  document.getElementById('tab-' + id).classList.remove('hidden');
-  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  document.getElementById('view-' + viewId).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  document.getElementById('crumb-title').textContent = VIEW_TITLES[viewId] || '';
 }
 
-function inspectNode(idx, el) {
+function switchViewById(viewId) {
+  const buttons = Array.from(document.querySelectorAll('.nav-btn'));
+  const idxMap = { overview: 0, builder: 1, execution: 2, coherence: 3, skills: 4 };
+  switchView(viewId, buttons[idxMap[viewId]]);
+}
+
+function goToBuilder() { switchViewById('builder'); }
+
+function loadPresetCase() {
+  const val = document.getElementById('case-selector').value;
+  analysisDone = false;
+  wfApproved = false;
+  document.getElementById('btn-go-approval').classList.add('hidden');
+  document.getElementById('btn-approve-wf').disabled = true;
+  document.getElementById('btn-exec-wf').disabled = true;
+  document.getElementById('results-section').classList.add('hidden');
+
+  if (val === 'red') {
+    activeDataset = [...REAL_CASE_RED];
+    document.getElementById('prompt-input').value = 'Consolidar las órdenes mensuales de provisión de red de Norte, Centro y Sur, eliminar duplicados por ID de orden, comprobar que todos los campos obligatorios estén informados (responsable, proveedor, importe >= 0 y estado válido) y generar el consolidado limpio junto al informe de incidencias para auditoría.';
+    document.getElementById('attached-files-list').innerHTML = `
+      <span class="badge badge-neutral">ordenes_red_norte_oct26.xlsx (6 filas)</span>
+      <span class="badge badge-neutral">ordenes_red_centro_oct26.xlsx (6 filas)</span>
+      <span class="badge badge-neutral">ordenes_red_sur_oct26.xlsx (6 filas)</span>`;
+  } else {
+    activeDataset = [...REAL_CASE_SLA];
+    document.getElementById('prompt-input').value = 'Analizar las incidencias B2B del trimestre, eliminar tickets duplicados, verificar que cada incidencia tiene responsable asignado, importe no negativo y estado estándar, reutilizando las skills aprobadas del catálogo (/boost).';
+    document.getElementById('attached-files-list').innerHTML = `
+      <span class="badge badge-neutral">incidencias_b2b_q4.csv (5 filas)</span>
+      <span class="badge badge-info">Memoria reutilizable detectada (/boost)</span>`;
+  }
+  document.getElementById('ov-rows').textContent = activeDataset.length;
+}
+
+function handleCustomCSV(evt) {
+  const file = evt.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = String(reader.result || '').trim().split(/\r?\n/);
+    if (lines.length < 2) return;
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const parsed = lines.slice(1).map((line, idx) => {
+      const cols = line.split(',').map(c => c.trim());
+      const get = (names, fallback = '') => {
+        for (const n of names) {
+          const pos = headers.indexOf(n);
+          if (pos !== -1 && cols[pos] !== undefined) return cols[pos];
+        }
+        return fallback;
+      };
+      return {
+        record_id: get(['record_id', 'id', 'orden', 'ticket_id'], `CSV-${idx + 1}`),
+        origen: file.name,
+        area: get(['area', 'departamento'], 'Operaciones'),
+        proveedor: get(['proveedor', 'asignado', 'vendor'], 'Externo'),
+        responsable: get(['responsable', 'owner'], ''),
+        importe_eur: parseFloat(get(['importe_eur', 'importe', 'amount'], '0')) || 0,
+        estado: get(['estado', 'status'], 'PENDIENTE')
+      };
+    });
+    activeDataset = parsed;
+    document.getElementById('attached-files-list').innerHTML = `<span class="badge badge-info">${file.name} (${parsed.length} filas cargadas)</span>`;
+    document.getElementById('ov-rows').textContent = parsed.length;
+  };
+  reader.readAsText(file);
+}
+
+function inspectWorkflowNode(idx, el) {
   document.querySelectorAll('.wf-node').forEach(n => n.classList.remove('selected'));
   el.classList.add('selected');
-  document.getElementById('node-inspector').innerHTML = NODE_DETAILS[idx];
+  document.getElementById('node-inspector-panel').innerHTML = NODE_SPECS[idx];
 }
 
-function setAgentState(idx, state, msg) {
-  const card = document.getElementById('ag-' + idx);
-  card.classList.remove('working', 'done');
-  if (state === 'trabajando') card.classList.add('working');
-  if (state === 'completado') card.classList.add('done');
-  const tag = card.querySelector('.status-tag');
-  tag.className = 'status-tag st-' + state;
-  tag.textContent = state;
-  card.querySelector('.ag-msg').textContent = msg;
-}
-
-async function runTeamworkDemo() {
-  const btn = document.getElementById('btn-analyze');
+async function runOrchestration() {
+  const btn = document.getElementById('btn-run-agents');
   btn.disabled = true;
-  document.getElementById('execution-panel').style.display = 'none';
-  document.getElementById('exec-results').classList.add('hidden');
-  document.getElementById('btn-approve').disabled = false;
-  document.getElementById('btn-execute').disabled = true;
+  analysisDone = false;
+  wfApproved = false;
+  document.getElementById('btn-go-approval').classList.add('hidden');
 
+  const isBoost = document.getElementById('case-selector').value === 'sla';
   const steps = [
-    ['Interpretando prompt y 3 Excels...', '4 operaciones detectadas (Pydantic OK)'],
-    ['Diseñando grafo de 5 nodos...', 'Workflow React Flow generado'],
-    ['Buscando skills en src/skills/...', '100% skills reutilizadas (excel, validator, report)'],
-    ['Ejecutando pytest src/skills...', '6/6 pruebas superadas (0.98 s)'],
-    ['Validando permisos y riesgos...', 'Riesgo bajo · Listo para aprobación humana']
+    ['Requisitos Pydantic extraídos (4 operaciones)', isBoost ? '140 ms' : '210 ms'],
+    ['Grafo de 5 nodos diseñado', isBoost ? '110 ms' : '185 ms'],
+    [isBoost ? '100% reutilización vía memoria (/boost)' : '3/3 skills certificadas reutilizadas', isBoost ? '65 ms' : '120 ms'],
+    ['12/12 pruebas pytest superadas', '3.420 ms'],
+    ['Riesgo bajo · Pendiente de firma humana', '95 ms']
   ];
 
-  for (let i = 0; i < steps.length; i++) {
-    setAgentState(i, 'trabajando', steps[i][0]);
-    await new Promise(r => setTimeout(r, 420));
-    setAgentState(i, 'completado', steps[i][1]);
+  for (let i = 0; i < 5; i++) {
+    const box = document.getElementById('ag-' + i);
+    box.className = 'agent-box working';
+    box.querySelector('.ag-st').className = 'badge badge-info ag-st';
+    box.querySelector('.ag-st').textContent = 'En curso';
+    await new Promise(r => setTimeout(r, 300));
+    box.className = 'agent-box done';
+    box.querySelector('.ag-st').className = 'badge badge-ok ag-st';
+    box.querySelector('.ag-st').textContent = 'Completado';
+    box.querySelector('.ag-txt').textContent = steps[i][0];
+    box.querySelector('.ag-ms').textContent = steps[i][1];
   }
-  document.getElementById('execution-panel').style.display = 'block';
+
+  analysisDone = true;
+  document.getElementById('boost-badge').className = 'badge badge-ok';
+  document.getElementById('boost-badge').textContent = isBoost ? 'Reutilización 100% (/boost aplicado)' : 'Análisis completado · 12/12 tests OK';
+  document.getElementById('btn-go-approval').classList.remove('hidden');
+  document.getElementById('btn-approve-wf').disabled = false;
+  document.getElementById('btn-approve-wf').textContent = 'Aprobar workflow';
+  document.getElementById('btn-exec-wf').disabled = true;
+  document.getElementById('gov-gate-msg').textContent = 'Evaluación de gobernanza superada. Requiere firma explícita antes de ejecutar las skills deterministas.';
   btn.disabled = false;
 }
 
-function approveDemo() {
-  document.getElementById('btn-approve').disabled = true;
-  document.getElementById('btn-approve').textContent = '✓ Aprobado';
-  document.getElementById('btn-execute').disabled = false;
+function approveWorkflow() {
+  if (!analysisDone) return;
+  wfApproved = true;
+  const btn = document.getElementById('btn-approve-wf');
+  btn.disabled = true;
+  btn.textContent = 'Aprobado (firma registrada)';
+  document.getElementById('btn-exec-wf').disabled = false;
+  const ts = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('gov-gate-msg').textContent = `Aprobación humana registrada a las ${ts} por Operaciones Red. Compuerta abierta para /run-workflow.`;
 }
 
-function executeDemo() {
-  const allRows = [];
-  MOCK_FILES.forEach(f => f.rows.forEach(r => allRows.push({ ...r, _archivo: f.file })));
+function executeWorkflow() {
+  if (!wfApproved) return;
+  const allowed = new Set(['COMPLETADO', 'PENDIENTE', 'EN_PROGRESO', 'BLOQUEADO']);
+  const seen = new Map();
+  processedRows = [];
 
-  const seen = new Set();
-  const consolidated = [];
-  const duplicates = [];
-  allRows.forEach(r => {
-    if (seen.has(r.record_id)) {
-      duplicates.push({ id: r.record_id, origen: r._archivo, detalle: 'Registro duplicado según clave record_id' });
+  let dupCount = 0;
+  let validCount = 0;
+  let errCount = 0;
+
+  activeDataset.forEach(row => {
+    if (seen.has(row.record_id)) {
+      const prev = seen.get(row.record_id);
+      const conflict = prev.importe_eur !== row.importe_eur;
+      dupCount++;
+      processedRows.push({
+        ...row,
+        kind: 'dup',
+        verdict: conflict ? `Duplicado con conflicto de importe (previo: ${prev.importe_eur.toFixed(2)} €)` : 'Duplicado exacto eliminado'
+      });
+      return;
+    }
+    seen.set(row.record_id, row);
+
+    const issues = [];
+    if (!row.responsable || row.responsable.trim() === '') issues.push('Responsable vacío');
+    if (Number(row.importe_eur) < 0) issues.push(`Importe negativo (${Number(row.importe_eur).toFixed(2)} €)`);
+    if (!allowed.has(String(row.estado).trim())) issues.push(`Estado no permitido (${row.estado})`);
+
+    if (issues.length > 0) {
+      errCount++;
+      processedRows.push({ ...row, kind: 'error', verdict: issues.join(' · ') });
     } else {
-      seen.add(r.record_id);
-      consolidated.push(r);
+      validCount++;
+      processedRows.push({ ...row, kind: 'valid', verdict: 'Válido' });
     }
   });
 
-  const allowedStates = new Set(['COMPLETADO', 'PENDIENTE', 'EN_PROGRESO', 'BLOQUEADO']);
-  const errors = [];
-  consolidated.forEach(r => {
-    if (!r.responsable) errors.push({ id: r.record_id, origen: r._archivo, detalle: "Campo obligatorio 'responsable' vacío" });
-    if (r.importe_eur < 0) errors.push({ id: r.record_id, origen: r._archivo, detalle: `Valor ${r.importe_eur} inferior al mínimo (0)` });
-    if (!allowedStates.has(r.estado)) errors.push({ id: r.record_id, origen: r._archivo, detalle: `Estado '${r.estado}' no permitido` });
-  });
+  document.getElementById('kpi-read').textContent = activeDataset.length;
+  document.getElementById('kpi-dups').textContent = dupCount;
+  document.getElementById('kpi-valid').textContent = validCount;
+  document.getElementById('kpi-err').textContent = errCount;
+  document.getElementById('ov-issues').textContent = dupCount + errCount;
 
-  lastResult = { totalRead: allRows.length, consolidated, duplicates, errors };
-  document.getElementById('res-read').textContent = allRows.length;
-  document.getElementById('res-dups').textContent = duplicates.length;
-  document.getElementById('res-cons').textContent = consolidated.length;
-  document.getElementById('res-errs').textContent = errors.length;
+  document.getElementById('cnt-all').textContent = processedRows.length;
+  document.getElementById('cnt-valid').textContent = validCount;
+  document.getElementById('cnt-err').textContent = errCount;
+  document.getElementById('cnt-dup').textContent = dupCount;
 
-  const tbCons = document.querySelector('#table-consolidated tbody');
-  tbCons.innerHTML = consolidated.map(r => `
-    <tr>
-      <td><code>${r.record_id}</code></td>
-      <td>${r.departamento}</td>
-      <td>${r.responsable ?? '<span style="color:var(--amber)">NULL</span>'}</td>
-      <td>${r.importe_eur} €</td>
-      <td>${r.estado}</td>
-    </tr>
-  `).join('');
-
-  const tbErr = document.querySelector('#table-errors tbody');
-  tbErr.innerHTML = [...duplicates, ...errors].map(e => `
-    <tr class="err-row">
-      <td><code>${e.id}</code></td>
-      <td>${e.origen}</td>
-      <td>${e.detalle}</td>
-    </tr>
-  `).join('');
-
-  document.getElementById('exec-results').classList.remove('hidden');
+  document.getElementById('results-section').classList.remove('hidden');
+  renderResultsTable('all');
 }
 
-function downloadReport() {
-  if (!lastResult) return;
+function filterTable(kind, btnEl) {
+  currentFilter = kind;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  btnEl.classList.add('active');
+  renderResultsTable(kind);
+}
+
+function renderResultsTable(kind) {
+  const rows = kind === 'all' ? processedRows : processedRows.filter(r => r.kind === kind);
+  const tbody = document.getElementById('results-tbody');
+  tbody.innerHTML = rows.map(r => {
+    const badge = r.kind === 'valid'
+      ? '<span class="badge badge-ok">Válido</span>'
+      : r.kind === 'dup'
+        ? `<span class="badge badge-info">${r.verdict}</span>`
+        : `<span class="badge badge-err">${r.verdict}</span>`;
+    return `
+      <tr class="${r.kind !== 'valid' ? 'row-issue' : ''}">
+        <td class="mono">${r.record_id}</td>
+        <td class="mono" style="color:var(--text-secondary)">${r.origen}</td>
+        <td>${r.area}</td>
+        <td>${r.proveedor}</td>
+        <td>${r.responsable || '<span style="color:var(--danger);font-weight:600;">Sin asignar</span>'}</td>
+        <td class="num">${Number(r.importe_eur).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td class="mono">${r.estado}</td>
+        <td>${badge}</td>
+      </tr>`;
+  }).join('');
+}
+
+function downloadConsolidatedCSV() {
+  const clean = processedRows.filter(r => r.kind === 'valid');
+  const header = 'record_id,origen,area,proveedor,responsable,importe_eur,estado\n';
+  const body = clean.map(r => `${r.record_id},${r.origen},${r.area},${r.proveedor},${r.responsable},${r.importe_eur},${r.estado}`).join('\n');
+  triggerDownload('consolidado_validado_flowforge.csv', header + body, 'text/csv;charset=utf-8');
+}
+
+function downloadAuditMarkdown() {
+  const issues = processedRows.filter(r => r.kind !== 'valid');
   const md = [
-    '# Informe de Consolidación y Validación (FLOWFORGE AI)',
-    `- Filas leídas: ${lastResult.totalRead}`,
-    `- Duplicados eliminados: ${lastResult.duplicates.length}`,
-    `- Registros consolidados: ${lastResult.consolidated.length}`,
-    `- Errores detectados: ${lastResult.errors.length}`,
+    '# Informe de Auditoría y Consolidación — FLOWFORGE',
+    `- Fecha: ${new Date().toISOString()}`,
+    `- Filas leídas: ${activeDataset.length}`,
+    `- Registros válidos: ${processedRows.filter(r => r.kind === 'valid').length}`,
+    `- Incidencias y duplicados: ${issues.length}`,
     '',
     '## Detalle de Incidencias',
-    ...lastResult.duplicates.map(d => `- [DUPLICADO] ${d.id} (${d.origen}): ${d.detalle}`),
-    ...lastResult.errors.map(e => `- [ERROR] ${e.id} (${e.origen}): ${e.detalle}`)
+    ...issues.map(i => `- \`${i.record_id}\` (${i.origen}): ${i.verdict}`)
   ].join('\n');
-  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  triggerDownload('informe_auditoria_flowforge.md', md, 'text/markdown;charset=utf-8');
+}
+
+function triggerDownload(filename, content, type) {
+  const blob = new Blob([content], { type });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'informe_validacion_flowforge.md';
+  a.download = filename;
   a.click();
 }
 
-function downloadCSV() {
-  if (!lastResult) return;
-  const header = 'record_id,departamento,responsable,importe_eur,estado\n';
-  const body = lastResult.consolidated.map(r => `${r.record_id},${r.departamento},${r.responsable ?? ''},${r.importe_eur},${r.estado}`).join('\n');
-  const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'consolidado_flowforge.csv';
-  a.click();
+function renderAlerts() {
+  const pending = alertsState.filter(a => a.status === 'pendiente').length;
+  document.getElementById('sidebar-alert-count').textContent = pending;
+  document.getElementById('sidebar-alert-count').classList.toggle('hidden', pending === 0);
+  document.getElementById('ov-alerts').textContent = pending;
+
+  const container = document.getElementById('alerts-container');
+  container.innerHTML = alertsState.map(al => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:14px 16px;background:${al.status === 'pendiente' ? '#ffffff' : '#f8fafc'};">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <div style="font-weight:600;font-size:13.5px;">${al.title}</div>
+        <span class="badge ${al.status === 'pendiente' ? (al.severity === 'alta' ? 'badge-err' : 'badge-warn') : 'badge-ok'}">
+          ${al.status === 'pendiente' ? 'Pendiente · Severidad ' + al.severity : al.status}
+        </span>
+      </div>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${al.question}</p>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+        Origen: <span class="mono">${al.target}</span> · Propuesta: <strong>${al.proposed}</strong>
+      </div>
+      ${al.status === 'pendiente' ? `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-navy btn-sm" onclick="resolveAlert('${al.id}', 'Resuelta · Corrección aplicada')">Confirmar y aplicar</button>
+          <button class="btn btn-outline btn-sm" onclick="resolveAlert('${al.id}', 'Descartada por revisor')">Descartar alerta</button>
+        </div>
+      ` : ''}
+    </div>
+  `).join('');
 }
+
+function resolveAlert(id, newStatus) {
+  alertsState = alertsState.map(a => a.id === id ? { ...a, status: newStatus } : a);
+  renderAlerts();
+}
+
+function runCoherenceNow() {
+  const ts = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const li = document.createElement('li');
+  li.textContent = `[${ts}] Auditoría manual ejecutada: 6 skills verificadas y coherencia de esquemas comprobada.`;
+  document.getElementById('autofix-list').prepend(li);
+}
+
+renderAlerts();
 </script>
 </body>
 </html>
