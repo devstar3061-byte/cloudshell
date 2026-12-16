@@ -1,0 +1,21 @@
+# Local environment & runtime secrets (never commit)
+agent-config.json
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / kcmd temp artifacts
+node_modules/
+.kcmd/
+
+# ADK / IDE local state
+.adk/
+.DS_Store
+*.log

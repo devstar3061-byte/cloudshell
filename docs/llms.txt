@@ -1,0 +1,28 @@
+# System Topology & Contract Map (`docs/llms.txt`)
+# Populate this file during Phase 1 (/plan) after completing docs/DISCOVERY.md.
+# Keep it concise and machine-readable so every future session shares one source of truth.
+
+## 1. Solution Summary
+- Purpose: <EXAMPLE: Grounded commercial & fulfillment operations AI advisor combining BigQuery analytics, Knowledge Catalog semantics, and Agent Retrieval policy citations>
+- Primary Users: <EXAMPLE: Merchandising, Supply Chain, and Commercial Finance leads>
+- Business Brief (SDD cycle start): `inputs/CHALLENGE_BRIEF.md` -> `docs/DISCOVERY.md` (`/grill-me`) -> this file + `docs/design/` (`/plan`).
+- Target Environment: Dynamically loaded from `agent-config.json` (zero hardcoded project IDs or secrets).
+
+## 2. Data & Context Plane
+- Analytical Store (BigQuery, read-only): <EXAMPLE: bigquery-public-data.thelook_ecommerce (order_items, orders, products, users, distribution_centers)>
+- Reporting Window Standard: <EXAMPLE: Full-year 2024 UTC half-open timestamps>
+- Semantic Context (Knowledge Catalog OKF): <EXAMPLE: entry_group_id=<NEW_CONTEXT_SET_ID> in us-central1 published via dak curate-context (kcmd)>
+- Policy Retrieval (Agent Retrieval): <EXAMPLE: collection_id=<COLLECTION_ID> in us-central1 using gemini-embedding-2 over 3 policy PDFs>
+
+## 3. Agent & Integration Plane
+- ADK Agent: <EXAMPLE: src/<agent_name>/agent.py using gemini-3.8-flash>
+- Knowledge Catalog MCP: https://dataplex.googleapis.com/mcp (scoped strictly to target entry_group_id)
+- BigQuery MCP: https://bigquery.googleapis.com/mcp (read-only SELECT only)
+- Agent Retrieval Tool: vectorsearch.googleapis.com/v1 hybrid search returning verbatim excerpt + doc_title + clause_id + page_number
+- Deployment Surface: Agent Runtime (`agents-cli deploy --project <PROJECT_ID> --region us-central1 --agent-identity`)
+- Identity Model: Agent Identity runs the agent and calls the model only; data tools use the end user's delegated OAuth token from session state (Gemini authorization `auth.authorization_id`) or ADC locally. Token lookup, fail-closed behavior, and the remote-eval key follow `.agents/rules/security_standards.md`.
+
+## 4. Non-Negotiable Constraints
+- Region Lock: <EXAMPLE: us-central1 for KC, Agent Retrieval, GCS, and Agent Runtime>
+- Protected Resources: <EXAMPLE: Never modify entry groups listed in agent-config.json -> knowledge_catalog.protected_entry_groups>
+- Security Boundary: Read-only SQL only; zero static SA keys; active GA models only (`gemini-3.8-flash`, `gemini-embedding-2`).

@@ -1,0 +1,48 @@
+{
+  "project_id": "<YOUR_GCP_PROJECT_ID>",
+  "region": "<EXAMPLE: us-central1>",
+  "bigquery": {
+    "allowed_datasets": [
+      "<EXAMPLE: bigquery-public-data.thelook_ecommerce>"
+    ],
+    "eval_only_datasets": [
+      "<EXAMPLE: none or your_golden_eval_dataset>"
+    ],
+    "mcp_endpoint": "https://bigquery.googleapis.com/mcp"
+  },
+  "knowledge_catalog": {
+    "entry_group_id": "<EXAMPLE: my-team-hackathon-context>",
+    "display_name": "<EXAMPLE: My Team Hackathon Context>",
+    "location": "<EXAMPLE: us-central1>",
+    "mcp_endpoint": "https://dataplex.googleapis.com/mcp",
+    "protected_entry_groups": [
+      "<EXAMPLE: existing-shared-context-do-not-touch>"
+    ]
+  },
+  "agent_retrieval": {
+    "collection_id": "<EXAMPLE: my-team-policies>",
+    "location": "<EXAMPLE: us-central1>",
+    "embedding_model": "gemini-embedding-2",
+    "source_bucket": "gs://<YOUR_GCP_PROJECT_ID>-<EXAMPLE: rag-policies-bucket>"
+  },
+  "adk_agent": {
+    "name": "<EXAMPLE: my_commerce_advisor>",
+    "model": "gemini-3.8-flash",
+    "deployment_target": "agent_runtime",
+    "enable_agent_identity": true
+  },
+  "auth": {
+    "mode": "user_delegated",
+    "authorization_id": "thelook-user-oauth",
+    "oauth_scopes": [
+      "https://www.googleapis.com/auth/cloud-platform"
+    ],
+    "session_state_token_keys": [
+      "thelook-user-oauth",
+      "temp:thelook-user-oauth"
+    ],
+    "session_state_key_match": "exact_or_prefix_underscore",
+    "local_fallback": "application_default_credentials",
+    "agent_identity_data_roles": []
+  }
+}

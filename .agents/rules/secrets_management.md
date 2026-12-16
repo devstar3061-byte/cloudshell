@@ -1,0 +1,9 @@
+# Rule: Zero Secrets & Portable Configuration
+
+- **NEVER** commit API keys, OAuth tokens, OAuth client secrets, private keys, or static service-account JSON keys. `.agents/hooks/guardrails.py` blocks `gcloud iam service-accounts keys create` and secret literals automatically.
+- **NEVER** hardcode GCP `project_id`, `project_number`, GCS bucket names, engine IDs, or region strings inside `src/` or `infra/`. Load all identifiers dynamically from `agent-config.json` or environment variables (`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`).
+- **MUST** use user-delegated credentials for data access: the user's OAuth access token from session state (key derived from `agent-config.json` `auth.authorization_id`) when consumed from Gemini, and Application Default Credentials (`gcloud auth login --update-adc`) for local execution. The Agent Identity is used only to run the agent in Agent Runtime and call the model.
+- **NEVER** log, print, persist, cache to disk, or forward the user access token (including in traces, eval outputs, `deployment_metadata.json`, or spec deltas). Keep it in memory for the duration of the tool call only.
+- **MUST** keep the OAuth client ID and client secret out of Git and out of `agent-config.json`. Enter them only in the Google Cloud console, or pass them to the Gemini authorization API call through the environment variables `OAUTH_CLIENT_ID` and `OAUTH_CLIENT_SECRET` set in the current shell (never echoed, printed, logged, or written to files or shell history); if they must be stored, use Google Cloud Secret Manager.
+- **MUST** keep real customer/sandbox project IDs out of Git commits (keep `agent-config.json` in `.gitignore` and use `<YOUR_GCP_PROJECT_ID>` in `agent-config.example.json`).
+- **MUST** store any optional third-party secrets strictly in Google Cloud Secret Manager.
