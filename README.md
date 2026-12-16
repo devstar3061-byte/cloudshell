@@ -1,27 +1,44 @@
-# Hackathon Starter Template: 7-Layer SDD Agentic Workspace
+# FLOWFORGE AI — Fábrica Agéntica de Automatización
 
-Welcome to the **2-3 Hour Spec-Driven Development (SDD) Hackathon Starter Kit**.
+Plataforma empresarial transversal que transforma procedimientos manuales y archivos de ejemplo (Excel/CSV) en automatizaciones ejecutables, probadas, gobernadas y reutilizables mediante un sistema multiagente.
 
-This workspace provides the complete 7-layer scaffolding, deterministic PreToolUse guardrails, `spec-ledger` drift tracker, and raw business inputs inside `inputs/`. Every template file contains guided `<EXAMPLE: ...>` placeholders so you can drive discovery, specification, implementation, and verification with **Google Antigravity**.
+> Proyecto desarrollado para el **Hackathon de Google Cloud** (`telefonica26mad-306` · `europe-west1`), estructurado bajo la arquitectura SDD de 7 capas.
 
-## Quick Start (4 Phases)
+## Requisitos y Documentación Principal
+- **Requisitos del proyecto:** [inputs/CHALLENGE_BRIEF.md](inputs/CHALLENGE_BRIEF.md)
+- **Discovery y decisiones `/grill-me`:** [docs/DISCOVERY.md](docs/DISCOVERY.md)
+- **Mapa compacto para agentes:** [AGENTS.md](AGENTS.md)
+- **Estado actual del proyecto:** [PROJECT_STATUS.md](PROJECT_STATUS.md)
+- **Topología canónica:** [docs/llms.txt](docs/llms.txt)
 
-1. **Hydrate Configuration (Phase 0):**
-   - Authenticate locally: `gcloud auth login --update-adc`
-   - Copy `agent-config.example.json` to `agent-config.json` (gitignored) and replace `<YOUR_GCP_PROJECT_ID>` plus `<EXAMPLE: ...>` resource names.
-2. **Discover & Specify (Phase 1):**
-   - Read the business brief `inputs/CHALLENGE_BRIEF.md` first: it is the starting point of discovery. Teams with their own use case replace it with their own brief and their own `inputs/`.
-   - Inspect the raw business documents in `inputs/okf-business-context/` and `inputs/rag-policies/`.
-   - Fill out `docs/DISCOVERY.md` with Antigravity (`/grill-me`), then refine `docs/llms.txt` and create the specs (4 or 5, `DESIGN-01` to `DESIGN-0N`, as decided in `/grill-me`) from `docs/design/DESIGN-template.md` (`/plan`). `docs/design/` ships with only the mold and an empty `index.md`.
-   - Lock your intent hashes: `python3 .agents/skills/spec-ledger/scripts/run.py --sync` (before `/plan` it reports `0 spec(s)`).
-3. **Stage Knowledge & Build Agent (Phases 2-3):**
-   - Stage OKF files into `knowledge/okf/bundle/` and publish to Knowledge Catalog with the dak `curate-context` skill (`DESIGN-01`).
-   - Stage policy PDFs into `knowledge/rag-docs/` and index into Agent Retrieval (`DESIGN-02`).
-   - Scaffold and implement the Python ADK agent in `src/` (`DESIGN-03`).
-4. **Verify & Deploy (Phase 4):**
-   - Author `evals/golden/eval_questions.json` from `eval_questions.example.json`, test locally via `agents-cli playground` / `adk web`, run `spec-reviewer`, and deploy to Agent Runtime (`DESIGN-04`).
+## Presentación y Demo Interactiva (Sin servidor)
+- **Presentación del Hackathon (8 diapositivas + notas):** [docs/presentacion-hackathon.html](docs/presentacion-hackathon.html)
+- **Demo práctica con los 3 Excels sintéticos:** [docs/demo-presentacion.html](docs/demo-presentacion.html)
+- **Guion de demostración (3 min):** [docs/demo.md](docs/demo.md)
 
-## Included Source Materials (`inputs/`)
-- `inputs/CHALLENGE_BRIEF.md`: the business owner's brief (questions, success criteria, constraints, out of scope). First input of discovery.
-- `inputs/okf-business-context/`: 2 business context Markdown files defining analytical KPIs, join paths, and pitfalls.
-- `inputs/rag-policies/`: 3 two-page policy PDFs covering returns, distribution center SLAs, and VIP discount governance.
+## Estructura del Repositorio (7 Capas)
+- **Capa 1 (Router y Estado):** `AGENTS.md`, `PROJECT_STATUS.md`, `agent-config.example.json`, `.gitignore`
+- **Capa 2 (Gobernanza del Entorno):** `.agents/rules/` (solo lectura), `.agents/hooks/`
+- **Capa 3 (Herramientas SDD):** `.agents/skills/spec-ledger/`, `.agents/agents/spec-reviewer.md`
+- **Capa 4 (Intención y Documentación):** `docs/` (`DISCOVERY.md`, `llms.txt`, `architecture.md`, `agents.md`, `skills.md`, `security.md`, `deployment.md`, `demo.md`, `limitations.md`, `design/`)
+- **Capa 5 (Pruebas):** `src/skills/*/tests/` y `src/backend/tests/` (`pytest`)
+- **Capa 6 (Entradas y Conocimiento):** `inputs/CHALLENGE_BRIEF.md`, `inputs/flowforge-examples/`, `knowledge/` (`catalog.md`, `patterns/`, `workflows/`, `memory/`)
+- **Capa 7 (Ejecución):** `src/agents/`, `src/skills/`, `src/backend/`, `src/frontend/`, `infra/`
+
+## Ejecución Local Rápida
+1. **Pruebas automatizadas (`pytest`, 8/8):**
+   ```bash
+   PYTHONPATH=.:src/backend src/backend/.venv/bin/pytest src/backend/tests src/skills -v
+   ```
+2. **Backend (FastAPI en puerto 8000):**
+   ```bash
+   cd src/backend
+   PYTHONPATH=../.. .venv/bin/uvicorn app.main:app --reload --port 8000
+   ```
+3. **Frontend (React + Vite en puerto 5173):**
+   ```bash
+   cd src/frontend
+   npm run dev
+   ```
+
+Consulta [docs/deployment.md](docs/deployment.md) para el despliegue en Google Cloud Run y la activación de Vertex AI / ADC.

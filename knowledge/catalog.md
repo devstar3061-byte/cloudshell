@@ -1,11 +1,12 @@
-# FLOWFORGE AI — Knowledge Catalog
+# FLOWFORGE AI — Catálogo de Conocimiento
 
-Índice central de patrones, workflows aprobados y memoria evolutiva de FLOWFORGE AI.
+Índice central de patrones reutilizables, workflows aprobados y memoria evolutiva de FLOWFORGE AI.
 
-## Estructura
-- `knowledge/patterns/`: Patrones reutilizables de automatización (ej. consolidación Excel, validación de esquemas, generación de informes).
-- `knowledge/workflows/`: Definiciones de workflows validados y aprobados.
-- `knowledge/memory/`: Fichas Markdown de memoria evolutiva generadas tras ejecuciones aprobadas (problema, solución, skills, resultados de pruebas, limitaciones, responsable, fecha).
+## Patrones (`knowledge/patterns/`)
+- [consolidacion_excel.md](patterns/consolidacion_excel.md): Patrón estándar de consolidación, deduplicación y validación de archivos Excel/CSV.
 
-## Estado inicial
-- Catálogo inicializado en Fase 1 (sin workflows validados todavía).
+## Workflows Validados (`knowledge/workflows/`)
+- [consolidacion_validacion_v1.md](workflows/consolidacion_validacion_v1.md): Workflow de 5 nodos verificado con `pytest` sobre los datasets sintéticos de `inputs/flowforge-examples/`.
+
+## Memoria Evolutiva (`knowledge/memory/`)
+- Directorio donde `FlowForgeOrchestrator` escribe automáticamente fichas Markdown cada vez que una automatización supera las pruebas, recibe aprobación humana explícita y se ejecuta correctamente con `/run-workflow`.

@@ -26,3 +26,5 @@ src/backend/artifacts/
 src/backend/uploads/
 *.egg-info/
 src/frontend/dist/
+src/frontend/tsconfig.tsbuildinfo
+knowledge/memory/workflow_auto_*.md

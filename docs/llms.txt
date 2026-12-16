@@ -1,28 +1,31 @@
-# System Topology & Contract Map (`docs/llms.txt`)
-# Populate this file during Phase 1 (/plan) after completing docs/DISCOVERY.md.
-# Keep it concise and machine-readable so every future session shares one source of truth.
+# FLOWFORGE AI — Topología Canónica (`docs/llms.txt`)
 
-## 1. Solution Summary
-- Purpose: <EXAMPLE: Grounded commercial & fulfillment operations AI advisor combining BigQuery analytics, Knowledge Catalog semantics, and Agent Retrieval policy citations>
-- Primary Users: <EXAMPLE: Merchandising, Supply Chain, and Commercial Finance leads>
-- Business Brief (SDD cycle start): `inputs/CHALLENGE_BRIEF.md` -> `docs/DISCOVERY.md` (`/grill-me`) -> this file + `docs/design/` (`/plan`).
-- Target Environment: Dynamically loaded from `agent-config.json` (zero hardcoded project IDs or secrets).
+## Proyecto y Región GCP
+- Proyecto GCP objetivo: `telefonica26mad-306`
+- Región única: `europe-west1`
+- Modelo configurado: `gemini-2.5-flash` (en `agent-config.json`; modo actual sin ADC: `determinista_local`)
 
-## 2. Data & Context Plane
-- Analytical Store (BigQuery, read-only): <EXAMPLE: bigquery-public-data.thelook_ecommerce (order_items, orders, products, users, distribution_centers)>
-- Reporting Window Standard: <EXAMPLE: Full-year 2024 UTC half-open timestamps>
-- Semantic Context (Knowledge Catalog OKF): <EXAMPLE: entry_group_id=<NEW_CONTEXT_SET_ID> in us-central1 published via dak curate-context (kcmd)>
-- Policy Retrieval (Agent Retrieval): <EXAMPLE: collection_id=<COLLECTION_ID> in us-central1 using gemini-embedding-2 over 3 policy PDFs>
+## Capas del Sistema
+- Frontend: `src/frontend/` (React 18, TypeScript, Vite, Tailwind CSS, React Flow — 7 pantallas)
+- Backend API: `src/backend/app/` (FastAPI, Pydantic, SQLite en `src/backend/data/flowforge.db`)
+- Agentes: `src/agents/` (`DiscoveryAgent`, `ArchitectAgent`, `DeveloperAgent`, `TestingAgent`, `GovernanceAgent`, `FlowForgeOrchestrator`)
+- Skills deterministas: `src/skills/` (`excel_processor`, `data_validator`, `report_generator`, `workflow_executor`, `skill_discovery`)
+- Conocimiento: `knowledge/catalog.md`, `knowledge/patterns/`, `knowledge/workflows/`, `knowledge/memory/`
 
-## 3. Agent & Integration Plane
-- ADK Agent: <EXAMPLE: src/<agent_name>/agent.py using gemini-3.8-flash>
-- Knowledge Catalog MCP: https://dataplex.googleapis.com/mcp (scoped strictly to target entry_group_id)
-- BigQuery MCP: https://bigquery.googleapis.com/mcp (read-only SELECT only)
-- Agent Retrieval Tool: vectorsearch.googleapis.com/v1 hybrid search returning verbatim excerpt + doc_title + clause_id + page_number
-- Deployment Surface: Agent Runtime (`agents-cli deploy --project <PROJECT_ID> --region us-central1 --agent-identity`)
-- Identity Model: Agent Identity runs the agent and calls the model only; data tools use the end user's delegated OAuth token from session state (Gemini authorization `auth.authorization_id`) or ADC locally. Token lookup, fail-closed behavior, and the remote-eval key follow `.agents/rules/security_standards.md`.
+## Endpoints REST (`/api`)
+- `GET /api/health` — Salud del backend, SQLite y configuración GCP
+- `GET /api/dashboard` — Métricas reales desde SQLite y catálogo de skills
+- `GET /api/skills` — Lista real de skills leídas desde `src/skills/*/SKILL.md`
+- `GET /api/examples` — Datasets sintéticos disponibles en `inputs/flowforge-examples/`
+- `POST /api/upload` — Subida segura (máx. 10 MB, lista blanca de extensiones, sin path traversal)
+- `POST /api/automations/analyze` — Ejecuta `/teamwork` con los 5 agentes y registra eventos reales
+- `POST /api/automations/{id}/approve` — Aprobación humana explícita
+- `POST /api/automations/{id}/execute` — Ejecuta `/run-workflow` (rechaza con HTTP 403 si no está aprobado)
+- `GET /api/artifacts/{id}/{filename}` — Descarga segura de artefactos generados
 
-## 4. Non-Negotiable Constraints
-- Region Lock: <EXAMPLE: us-central1 for KC, Agent Retrieval, GCS, and Agent Runtime>
-- Protected Resources: <EXAMPLE: Never modify entry groups listed in agent-config.json -> knowledge_catalog.protected_entry_groups>
-- Security Boundary: Read-only SQL only; zero static SA keys; active GA models only (`gemini-3.8-flash`, `gemini-embedding-2`).
+## Documentos de Referencia
+- Requisitos: `inputs/CHALLENGE_BRIEF.md`
+- Discovery: `docs/DISCOVERY.md`
+- Arquitectura: `docs/architecture.md`
+- Seguridad: `docs/security.md`
+- Limitaciones: `docs/limitations.md`

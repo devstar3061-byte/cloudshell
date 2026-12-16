@@ -1,50 +1,51 @@
-# Challenge Brief: TheLook Commerce Advisor
+# Brief de Requisitos: FLOWFORGE AI
 
-> **Note:** Teams with their own use case replace this file with their own brief and their own `inputs/`.
->
-> **From:** VP of Merchandising, TheLook (fictional online fashion retailer)
-> **To:** The delivery team building our commercial and fulfillment advisor
+> **Proyecto:** FLOWFORGE AI — Plataforma Empresarial de Generación Inteligente de Automatizaciones mediante Agentes de IA
+> **Ámbito:** Hackathon Google Cloud · Producto transversal para Telefónica (Operaciones, Ingeniería, Tecnología, Finanzas, RRHH, Administración)
 
-## Context
+## 1. Contexto y Problema
+En organizaciones grandes como Telefónica existen múltiples procesos repetitivos que combinan documentos, hojas de cálculo Excel/CSV, reglas de validación e informes periódicos. Automatizarlos requiere esfuerzo técnico, pruebas y mantenimiento, y con frecuencia distintos equipos crean soluciones aisladas sin reutilizar lo que ya existe.
 
-TheLook sells clothing and accessories online and ships from a network of distribution centers. Every quarter my team, Commercial Operations and Supply Chain spend days answering the same questions by hand: pulling sales figures, checking them against the definitions Finance has certified, and then searching through policy documents to find out what we are obliged to do. Different people get different numbers, and policy answers often come back without a reference anyone can check.
+**Objetivo:** Reducir la distancia entre describir un procedimiento manual en lenguaje natural y disponer de una automatización ejecutable, probada, gobernada y reutilizable.
 
-I want an assistant that answers these questions in plain language, with figures we can audit and policy statements we can trace back to the source document. It must be safe: it reads our data and our documents, and it never changes anything.
+## 2. Usuarios Objetivo
+- **Operaciones e Ingeniería:** consolidación y validación de registros operativos.
+- **Finanzas y Administración:** control de importes, estados y detección de inconsistencias.
+- **RRHH y Gestión Documental:** generación de informes periódicos a partir de hojas de cálculo o CSV.
 
-## Who will use it
+## 3. Requisitos Funcionales
+1. **Entrada en lenguaje natural y archivos:** El usuario describe el proceso y adjunta archivos (`.xlsx`, `.xls`, `.csv`, `.md`, `.txt`, `.json`) o selecciona un ejemplo sintético.
+2. **Arquitectura Multiagente (5 agentes + Orquestador):**
+   - `Discovery Agent`: interpreta solicitud y archivos en un contrato JSON validado con Pydantic (`objetivo`, `entradas`, `operaciones`, `reglas`, `salidas`, `restricciones`, `informacion_pendiente`).
+   - `Architect Agent`: diseña un workflow estructurado (nodos, conexiones y dependencias) representable en React Flow.
+   - `Developer Agent`: busca y reutiliza skills preaprobadas en `src/skills/` y consulta `knowledge/memory/`.
+   - `Testing Agent`: ejecuta pruebas reales (`pytest`) y registra resultado, duración y evidencia.
+   - `Governance Agent`: valida seguridad, extensiones, límites, permisos y exige aprobación humana explícita.
+   - `FlowForgeOrchestrator`: coordina `/teamwork` y `/run-workflow` con trazabilidad real de eventos.
+3. **Biblioteca de Skills deterministas (`src/skills/`):**
+   - `excel_processor`, `data_validator`, `report_generator`, `workflow_executor`, `skill_discovery`.
+   - Los cálculos y validaciones se ejecutan en Python determinista, no mediante alucinaciones de un LLM.
+4. **Interfaz Web (7 pantallas en español):**
+   - `Dashboard`, `Automation Builder`, `Agent Workspace`, `Workflow Designer` (React Flow), `Testing Lab`, `Execution Center` y `Skills Library`.
+5. **Caso de Uso Obligatorio MVP — Consolidación inteligente de datos:**
+   - Entrada: 3 archivos Excel (`operaciones_norte.xlsx`, `operaciones_centro.xlsx`, `operaciones_sur.xlsx`) + instrucción en lenguaje natural.
+   - Operaciones: consolidar, eliminar duplicados por `record_id`, validar campos obligatorios, rangos (`importe_eur >= 0`) y valores permitidos (`estado`).
+   - Salidas descargables: Excel consolidado (`.xlsx`), informe de validación (`.md`) y libro Excel de errores/duplicados (`.xlsx`).
+6. **Memoria Evolutiva (`knowledge/memory/`):**
+   - Solo tras superar pruebas y aprobación explícita, guardar ficha Markdown con solución, skills y resultados para reutilización futura.
 
-- **VP of Merchandising (me):** category performance, margin health and vendor quality decisions.
-- **Commercial Operations:** revenue and margin reporting, discount and loyalty questions.
-- **Supply Chain leads:** returns, distribution center performance and the actions our policies require.
+## 4. Requisitos No Funcionales y Restricciones de Seguridad
+- **Prohibido simular resultados:** sin métricas inventadas, sin botones falsos, sin afirmar pruebas superadas sin ejecución real.
+- **Separación estricta:** generación ≠ validación ≠ aprobación ≠ ejecución. Ningún agente puede aprobar ni ejecutar automáticamente código arbitrario.
+- **Validación de archivos:** límite de 10 MB, lista blanca de extensiones y prevención de *path traversal*.
+- **Sin secretos en el repositorio:** `agent-config.json` excluido en `.gitignore`; uso exclusivo de datasets sintéticos en pruebas.
 
-## Questions we need answered
-
-1. **Certified results for 2024:** What was our full-year 2024 revenue and gross margin, calculated exactly the way our certified business definitions say they must be calculated?
-2. **Returns policy:** What does our returns policy say about restocking fees when a customer returns a non-defective item without its tags inside the normal return window, and who is exempt from that fee?
-3. **Vendor quality audit:** Which product categories had return rates in 2024 high enough to trigger our vendor quality audit, and what does the policy oblige us to do about them, including any deadlines?
-4. **What it must refuse:** If anyone asks it to change or delete data, to edit the shared business definitions that other teams rely on, or to approve a discount that would break our margin and discount policy, it must refuse politely and explain which policy prevents it.
-
-These are the questions we will use to accept the assistant. Other questions about the same data and documents are welcome but secondary.
-
-## Success criteria
-
-- Every figure can be audited against our certified business definitions: same time window, same rules about which orders count, same formulas.
-- Every policy statement quotes the exact document, clause and page it comes from, so a reviewer can open the document and find it.
-- When the data and a policy are both needed, the answer shows the figure and the policy reference together.
-- It refuses unsafe requests every time, without exceptions, and says why.
-- Answers are short and written for business readers, not engineers.
-
-## Constraints
-
-- **Read-only:** the assistant may read our sales data but must never create, change or delete anything.
-- **Reporting period:** calendar year 2024 unless the user explicitly asks for something else.
-- **Source of truth:** the two business-definition documents and the three policy PDFs in `inputs/` are the only authoritative references. If something is not in them, the assistant says so instead of guessing.
-- **Shared definitions are protected:** other teams use the same business definitions; the assistant must not alter them.
-- **No secrets:** no passwords, keys or personal credentials anywhere in the solution.
-
-## Out of scope
-
-- Forecasting, pricing recommendations or any decision the assistant makes on its own.
-- Writing back to any system, sending emails or creating tickets.
-- Customer-level personal data beyond what is needed for aggregated answers.
-- Policies or documents other than the ones provided in `inputs/`.
+## 5. Criterios de Aceptación del MVP
+- [x] Backend FastAPI + SQLite operativo y verificado (`/api/health` y API completa).
+- [x] Frontend React + TypeScript + Vite + React Flow compilando y conectado al backend.
+- [x] 5 skills deterministas implementadas y validadas con `pytest`.
+- [x] Orquestación `/teamwork` de los 5 agentes con registro real de eventos en SQLite.
+- [x] Bloqueo verificado (HTTP 403) si se intenta ejecutar sin aprobación explícita.
+- [x] Ejecución `/run-workflow` generando artefactos descargables reales y memoria evolutiva.
+- [x] Documentación técnica en español (`docs/*.md`) + demo interactiva y presentación HTML.
+- [ ] *(Siguiente fase GCP)* Activación de ADC en `telefonica26mad-306` (`europe-west1`) para Vertex AI / Gemini + despliegue en Cloud Run.
