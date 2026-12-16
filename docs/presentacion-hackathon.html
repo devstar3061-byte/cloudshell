@@ -576,21 +576,21 @@
           <ul style="padding-left:1.25rem;color:var(--text-secondary);font-size:0.93rem;line-height:1.85;">
             <li><strong>Frontend (8 pantallas):</strong> React 18, TypeScript, Vite, Tailwind CSS, React Flow y panel <em>Coherence Guardian</em>.</li>
             <li><strong>Backend API:</strong> Python 3.12, FastAPI, validación Pydantic y protección de archivos.</li>
-            <li><strong>Motor Determinista:</strong> Pandas + Openpyxl + 6 skills modulares con <code>pytest</code> (10/10 OK).</li>
+            <li><strong>Motor Determinista:</strong> Pandas + Openpyxl + 6 skills modulares + wrapper ADK (<code>src/agents/adk_app.py</code>) con <code>pytest</code> (12/12 OK).</li>
             <li><strong>Persistencia MVP:</strong> SQLite (eventos, ejecuciones y alertas) + artefactos descargables + memoria Markdown.</li>
           </ul>
         </div>
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
-            <h3>Integración Google Cloud</h3>
-            <span class="badge badge-info">☁️ Configurado en agent-config.json</span>
+            <h3>Integración Google Cloud y Gemini Enterprise</h3>
+            <span class="badge badge-info">☁️ telefonica26mad-306 · europe-west1</span>
           </div>
           <ul style="padding-left:1.25rem;color:var(--text-secondary);font-size:0.93rem;line-height:1.85;">
-            <li><strong>Vertex AI (Gemini) + ADK:</strong> Proyecto <code>telefonica26mad-306</code> en <code>europe-west1</code> (listo al activar credenciales ADC).</li>
+            <li><strong>Google ADK &rarr; Vertex AI Agent Engine:</strong> Despliegue del wrapper <code>adk_app.py</code> en <code>reasoningEngines</code>.</li>
+            <li><strong>Registro en Gemini Enterprise:</strong> Alta como <em>Custom agent via Agent Engine</em> con OAuth delegado por usuario (<code>user_delegated</code>).</li>
             <li><strong>Cloud Scheduler (Lunes 09:00):</strong> Cron <code>0 9 * * 1</code> en <code>infra/cloud-scheduler-coherence.yaml</code>.</li>
-            <li><strong>Cloud Run y Cloud Storage:</strong> Siguiente paso para contenedor sin servidor y artefactos persistentes.</li>
-            <li><strong>BigQuery y Cloud Logging:</strong> Evolución para analítica corporativa y auditoría centralizada.</li>
+            <li><strong>Cloud Run, GCS y BigQuery:</strong> Contenedor para la app visual React Flow, artefactos persistentes y analítica.</li>
           </ul>
         </div>
       </div>
@@ -763,8 +763,8 @@
       <div class="grid-4">
         <div class="card">
           <span class="badge badge-ok" style="margin-bottom:0.5rem;">Calidad Verificada</span>
-          <div style="font-size:2.3rem;font-weight:900;color:var(--success);">10 / 10</div>
-          <p style="font-size:0.88rem;color:var(--text-secondary);">Pruebas automatizadas <code>pytest</code> (skills, E2E y Coherence Guardian) superadas en ~3,7 s.</p>
+          <div style="font-size:2.3rem;font-weight:900;color:var(--success);">12 / 12</div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Pruebas automatizadas <code>pytest</code> (skills, E2E, Coherence Guardian y wrapper ADK) superadas.</p>
         </div>
         <div class="card">
           <span class="badge badge-info" style="margin-bottom:0.5rem;">Reutilización</span>
@@ -778,8 +778,8 @@
         </div>
         <div class="card">
           <span class="badge badge-info" style="margin-bottom:0.5rem;">Siguientes Pasos</span>
-          <div style="font-size:1.35rem;font-weight:900;margin:0.45rem 0;">Escala Corporativa</div>
-          <p style="font-size:0.88rem;color:var(--text-secondary);">Activar ADC Vertex AI, desplegar en Cloud Run / GCS y sumar conectores autorizados.</p>
+          <div style="font-size:1.35rem;font-weight:900;margin:0.45rem 0;">Gemini Enterprise</div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">Desplegar <code>adk_app.py</code> en Agent Engine, registrarlo en Gemini Enterprise y publicar Cloud Run / GCS.</p>
         </div>
       </div>
 

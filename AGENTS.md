@@ -21,6 +21,7 @@ Al iniciar una sesión, leer en este orden:
 ## 3. Agentes Disponibles (`src/agents/`)
 - `FlowForgeOrchestrator` (`orchestrator.py`): coordina `/teamwork` y `/run-workflow`.
 - `DiscoveryAgent`, `ArchitectAgent`, `DeveloperAgent`, `TestingAgent`, `GovernanceAgent` (`specialists.py`, esquemas Pydantic en `schemas.py`).
+- `adk_app.py`: wrapper `google-adk` (`build_adk_agent`, herramientas deterministas y lectura de token OAuth delegado) listo para desplegar en **Vertex AI Agent Engine** y registrar en **Gemini Enterprise** (ver `docs/gemini-enterprise.md`).
 
 ## 4. Skills Reutilizables (`src/skills/`)
 - `excel_processor`: lectura, consolidación, deduplicación por clave y exportación `.xlsx`.

@@ -16,8 +16,8 @@
 - [x] **Fase 6 (Integración y Documentación):** Pruebas E2E reales (`pytest`) + `docs/*.md` en español + `docs/demo-presentacion.html`.
 
 ## Pruebas realizadas
-- **Backend + Skills (`pytest`):** 10/10 tests superados (flujo E2E completo, 6 skills aprobadas incluyendo `coherence_guardian` semanal `0 9 * * 1` y resolución de alertas).
+- **Backend + Skills + ADK (`pytest`):** 12/12 tests superados (flujo E2E completo, 6 skills aprobadas incluyendo `coherence_guardian` semanal `0 9 * * 1`, resolución de alertas y wrapper `adk_app.py` con OAuth delegado).
 - **Frontend (`npm run build`):** `tsc -b && vite build` sin errores (8 pantallas incluyendo panel `Coherence Guardian`).
 
-## Bloqueos / Pendientes para Fase 7 (Despliegue Cloud Run + Vertex AI)
-- Configurar cuenta activa y ADC (`gcloud config set account devstar3061@gcplab.me` y `gcloud auth application-default login`) para habilitar llamadas reales a Vertex AI y despliegue en Cloud Run.
+## Bloqueos / Pendientes para Fase 7 (Despliegue GCP & Gemini Enterprise)
+- Configurar cuenta activa y ADC (`gcloud auth login --update-adc`), desplegar `src/agents/adk_app.py` en **Vertex AI Agent Engine** y registrar el agente en **Gemini Enterprise** siguiendo [docs/gemini-enterprise.md](docs/gemini-enterprise.md).
